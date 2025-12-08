@@ -1,0 +1,38 @@
+.nuget/
+.vscode/
+/gd_extension/.vs/
+/gd_extension/godot-cpp/
+.DS_Store
+.python-version
+
+#Not include library files
+*.dll
+*.so
+
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Godot-specific ignores
+.import/
+export.cfg
+export_presets.cfg
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+#Build ignores
+/[Bb]uilds/
+#/[Ss]prites/
+/[Aa]udio/
+/[Mm]odel/
+/[Ll]ightmaps/[Tt]est_1
+/[Ll]ightmaps/[Tt]est_2
+
+Logs.txt
+debug_draw_3d
