@@ -34,5 +34,5 @@ mono_crash.*.json
 /[Ll]ightmaps/[Tt]est_1
 /[Ll]ightmaps/[Tt]est_2
 
-Logs.txt
+# Logs.txt
 debug_draw_3d
