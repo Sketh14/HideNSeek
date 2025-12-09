@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3 uid="uid://d0fyht83cdx2e"]
+
+[ext_resource type="Script" uid="uid://hs4pbm76hxx1" path="res://Scripts/Managers/LobbyManager.gd" id="1_tt5f1"]
+
+[node name="Lobby" type="Control" node_paths=PackedStringArray("_hostBt", "_joinBt", "_startBt", "_nameLE")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tt5f1")
+_hostBt = NodePath("ButtonsHBox/HostBt")
+_joinBt = NodePath("ButtonsHBox/JoinBt")
+_startBt = NodePath("ButtonsHBox/StartBt")
+_nameLE = NodePath("NameLabel/NameLineEdit")
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 75.0
+offset_top = 168.0
+offset_right = 675.0
+offset_bottom = 210.0
+theme_override_constants/separation = 56
+alignment = 1
+
+[node name="HostBt" type="Button" parent="ButtonsHBox"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "HOST"
+
+[node name="JoinBt" type="Button" parent="ButtonsHBox"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "JOIN"
+
+[node name="StartBt" type="Button" parent="ButtonsHBox"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "START"
+
+[node name="NameLabel" type="Label" parent="."]
+layout_mode = 1
+offset_left = 75.0
+offset_top = 80.0
+offset_right = 199.0
+offset_bottom = 130.0
+theme_override_font_sizes/font_size = 36
+text = "NAME :"
+
+[node name="NameLineEdit" type="LineEdit" parent="NameLabel"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 471.0
+offset_bottom = 46.0
+grow_horizontal = 0

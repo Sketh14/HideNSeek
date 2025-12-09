@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be5cclgghje4f"
-path="res://.godot/imported/tilemap.png-b9bc55d9a3c5afef7bfb764e7fa08183.ctex"
+path="res://.godot/imported/Weapons_Tilemap.png-79c36a86a187e4579ccefe1cec7a75ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/tilemap.png"
-dest_files=["res://.godot/imported/tilemap.png-b9bc55d9a3c5afef7bfb764e7fa08183.ctex"]
+source_file="res://Sprites/Weapons_Tilemap.png"
+dest_files=["res://.godot/imported/Weapons_Tilemap.png-79c36a86a187e4579ccefe1cec7a75ef.ctex"]
 
 [params]
 
