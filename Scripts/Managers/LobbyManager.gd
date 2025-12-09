@@ -9,8 +9,12 @@ extends Control
 @export var _nameLE: LineEdit
 
 #			MULTIPLAYER
-var _multiplayerPeer: ENetMultiplayerPeer
+@export var _port: int = 8910
+@export var _address: String = "127.0.0.1"
+@export var _maxClients: int = 2
 
+#			MULTIPLAYER
+var _multiplayerPeer: ENetMultiplayerPeer
 
 const PRESSED = "pressed"
 const TEXT_SUBMITTED = "text_submitted"
@@ -33,10 +37,25 @@ func _ready():
 	
 func HostGame() -> void:
 	_multiplayerPeer = ENetMultiplayerPeer.new()
-	pass
+	var serverStatus = _multiplayerPeer.create_server(_port, _maxClients)
+
+	if (serverStatus != OK):
+		print("Server cannot be created! | Err: ", serverStatus)
+		return
+
+	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
+	multiplayer.multiplayer_peer = _multiplayerPeer
+
+	print("Waiting for players")
 
 func JoinGame() -> void:
-	pass
+	_multiplayerPeer = ENetMultiplayerPeer.new()
+
+	_multiplayerPeer.create_client(_address, _port)
+	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
+	multiplayer.multiplayer_peer = _multiplayerPeer
+
+	print("Joining Game")
 
 func StartGame() -> void:
 	pass
