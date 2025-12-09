@@ -1,3 +1,31 @@
-[gd_scene format=3 uid="uid://dw63tbfw61u6l"]
+[gd_scene load_steps=4 format=3 uid="uid://dw63tbfw61u6l"]
 
-[node name="Node2D" type="Node2D"]
+[ext_resource type="Texture2D" uid="uid://c4rtgykpxc34a" path="res://icon.svg" id="1_67aja"]
+[ext_resource type="Script" uid="uid://chaqaadohrmer" path="res://Scripts/Controllers/PlayerController.gd" id="1_pevac"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_67aja"]
+radius = 12.0
+height = 32.0
+
+[node name="MainGameplay" type="Node2D"]
+
+[node name="PlayerRb2D" type="RigidBody2D" parent="." node_paths=PackedStringArray("_gunHolder")]
+position = Vector2(468, 305)
+gravity_scale = 0.0
+script = ExtResource("1_pevac")
+_moveSpeed = 2.0
+_gunHolder = NodePath("GunHolder")
+
+[node name="PlayerSprite" type="Sprite2D" parent="PlayerRb2D"]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_67aja")
+
+[node name="GunHolder" type="Node2D" parent="PlayerRb2D"]
+
+[node name="GunSprite" type="Sprite2D" parent="PlayerRb2D/GunHolder"]
+position = Vector2(30, 0)
+scale = Vector2(0.12, 0.04)
+texture = ExtResource("1_67aja")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayerRb2D"]
+shape = SubResource("CapsuleShape2D_67aja")
