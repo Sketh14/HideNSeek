@@ -21,3 +21,6 @@ enum PlayerState {
     INTERACTING = (1 << 1),
     INTERACTED = (1 << 2),
 }
+
+# ------------------------------------------------------ TEST ------------------------------------------------------ 
+const BULLET_PATH = "res://Prefab/Bullet_Prefab.tscn"

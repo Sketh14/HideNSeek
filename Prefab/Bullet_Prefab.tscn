@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://o5edj3ji6s08"]
+
+[ext_resource type="Script" uid="uid://vim1oflq0cyc" path="res://Scripts/Test/TestBullet.gd" id="1_d8ppi"]
+[ext_resource type="Texture2D" uid="uid://be5cclgghje4f" path="res://Sprites/tilemap.png" id="1_ynf2e"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chpk7"]
+radius = 2.23607
+
+[node name="Bullet_Prefab" type="StaticBody2D"]
+script = ExtResource("1_d8ppi")
+
+[node name="BulletSprite" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.65)
+texture = ExtResource("1_ynf2e")
+region_enabled = true
+region_rect = Rect2(74, 50, 25, 24)
+
+[node name="Bullet_CS2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_chpk7")
