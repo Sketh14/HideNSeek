@@ -25,6 +25,7 @@ const PRESSED: String = "pressed"
 const TEXT_SUBMITTED: String = "text_submitted"
 
 const SERVER_ID: int = 1
+const PLAYER: String = "Player_"
 
 func _init():
 	GlobalConfig.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
@@ -62,7 +63,7 @@ func PeerDisConnected(id: int) -> void:
 ##
 func ConnectedToServer() -> void:
 	print("Connected To Server")
-	SendPlayerInformation.bind(_nameLE.text, multiplayer.get_unique_id()).rpc_id(SERVER_ID)
+	SendPlayerInformation.rpc_id(SERVER_ID, _nameLE.text, multiplayer.get_unique_id())
 
 ##
 ## Runs when the connection fails and only runs on the hosts
@@ -81,6 +82,9 @@ func HostGame() -> void:
 	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
 	multiplayer.multiplayer_peer = _multiplayerPeer
 
+	if (_nameLE.text.is_empty()):
+		_nameLE.text = PLAYER + str(SERVER_ID)
+
 	SendPlayerInformation(_nameLE.text, 1)
 
 	print("Game Hosted | Waiting for players")
@@ -92,7 +96,12 @@ func JoinGame() -> void:
 	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
 	multiplayer.multiplayer_peer = _multiplayerPeer
 
-	print("Joining Game")
+	if (_nameLE.text.is_empty()):
+		# var playerCount = GlobalConfig.PlayerList.size()
+		# _nameLE.text = PLAYER + "00" + char(playerCount)
+		_nameLE.text = PLAYER + str(multiplayer.get_unique_id())
+
+	print("Joining Game | playerCount: ", GlobalConfig.PlayerList.size())
 
 func StartGameRequested() -> void:
 	print(" ----------------------- List of Players: -----------------------")
@@ -149,7 +158,9 @@ func SendPlayerInformation(plName: String, plId: int):
 	for pIndex in playerCount:
 		if (GlobalConfig.PlayerList[pIndex].Id == plId):
 			alreadyExists = true
+			print("Player Already Exists! | Id: ", plId, " | name: ", plName)
 			break
+
 	if (!alreadyExists):
 		GlobalConfig.PlayerList.append(playerInfo)
 

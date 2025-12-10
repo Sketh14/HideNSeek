@@ -16,13 +16,14 @@ properties/1/path = NodePath(".:_syncRot")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer")]
+[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer", "_nameLabel")]
 lock_rotation = true
 script = ExtResource("1_sfh5p")
 _moveSpeed = 20.0
 _gunHolder = NodePath("GunHolder")
 _shootPoint = NodePath("GunHolder/ShootPoint")
 _multiplayerSyncronizer = NodePath("MultiplayerSynchronizer")
+_nameLabel = NodePath("PlayerName")
 
 [node name="PlayerSprite" type="Sprite2D" parent="."]
 scale = Vector2(0.2, 0.2)
@@ -47,3 +48,9 @@ shape = SubResource("CapsuleShape2D_67aja")
 replication_interval = 0.1
 delta_interval = 0.1
 replication_config = SubResource("SceneReplicationConfig_sfh5p")
+
+[node name="PlayerName" type="Label" parent="."]
+offset_left = -28.0
+offset_top = -36.0
+offset_right = 28.0
+offset_bottom = -13.0

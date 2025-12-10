@@ -8,6 +8,7 @@ extends RigidBody2D
 @export var _gunHolder: Node2D
 @export var _shootPoint: Node2D
 @export var _multiplayerSyncronizer: MultiplayerSynchronizer
+@export var _nameLabel: Label
 
 #               SHOOTING
 @export var _shootRate: float = 0.5
@@ -49,18 +50,22 @@ const MP_ROTATION_LERP: float = 0.1
 func _ready():
 	print("PlayerController | Ready Called | Name: ", name)
 	_bulletPrefab = load(UniversalConstants.BULLET_PREFAB_PATH)
-	_currShootTime = _shootRate
+	_currShootTime = 0.0
 
 	_syncPos = transform.origin
 
-	SetMultiplayer()
+	SetUpMultiplayer()
 
-func SetMultiplayer():
+func SetUpMultiplayer():
+	# Wait for the MainGameplayManager to set up PlayerInfo
 	await get_tree().create_timer(MP_SETUP_DELAY).timeout
 	# print("PlayerController | Name: ", name, " | PInfo Null: ", (PInfo == null))
 
 	_multiplayerSyncronizer.set_multiplayer_authority(PInfo.Id)
 	_multUID = multiplayer.get_unique_id()
+	# _multUID = PInfo.Id
+
+	_nameLabel.text = PInfo.Name
 
 func _process(_delta):
 	# Same player check
@@ -131,7 +136,7 @@ func _input(event: InputEvent) -> void:
 
 	if (event.is_action_pressed(INPUT_SHOOT)):
 		_playerInputState |= UniversalConstants.PlayerInputState.SHOOT
-		SpawnBullet.rpc()
+		# SpawnBullet.rpc()
 	elif (event.is_action_released(INPUT_SHOOT)):
 		_playerInputState &= ~UniversalConstants.PlayerInputState.SHOOT
 
