@@ -18,7 +18,10 @@ func _ready():
 	for player in GlobalConfig.PlayerList:
 		var currPlayer = _playerPrefab.instantiate() as Node2D
 		currPlayer.name = PLAYER + str(player.Id)
+		(currPlayer as PlayerController).PInfo = player
 		_playerHolder.add_child(currPlayer)
 
 		currPlayer.transform.origin = _spawnPoints[spawnIndex].transform.origin
 		spawnIndex += 1
+
+		# print("Instantiating Player | Name: ", currPlayer.name)

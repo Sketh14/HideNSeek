@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://dna5t5dkv74h8"]
+[gd_scene load_steps=6 format=3 uid="uid://dna5t5dkv74h8"]
 
 [ext_resource type="Script" uid="uid://chaqaadohrmer" path="res://Scripts/Controllers/PlayerController.gd" id="1_sfh5p"]
 [ext_resource type="Texture2D" uid="uid://c4rtgykpxc34a" path="res://icon.svg" id="2_a0k84"]
@@ -8,12 +8,21 @@
 radius = 12.0
 height = 32.0
 
-[node name="PlayerRb2D" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint")]
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_sfh5p"]
+properties/0/path = NodePath(".:_syncPos")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:_syncRot")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer")]
 lock_rotation = true
 script = ExtResource("1_sfh5p")
 _moveSpeed = 20.0
 _gunHolder = NodePath("GunHolder")
 _shootPoint = NodePath("GunHolder/ShootPoint")
+_multiplayerSyncronizer = NodePath("MultiplayerSynchronizer")
 
 [node name="PlayerSprite" type="Sprite2D" parent="."]
 scale = Vector2(0.2, 0.2)
@@ -33,3 +42,8 @@ position = Vector2(39, -1.5)
 
 [node name="Player_CS2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_67aja")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_interval = 0.1
+delta_interval = 0.1
+replication_config = SubResource("SceneReplicationConfig_sfh5p")

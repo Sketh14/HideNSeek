@@ -1,6 +1,5 @@
-[gd_scene load_steps=4 format=3 uid="uid://dw63tbfw61u6l"]
+[gd_scene load_steps=3 format=3 uid="uid://dw63tbfw61u6l"]
 
-[ext_resource type="PackedScene" uid="uid://dna5t5dkv74h8" path="res://Prefab/Player_Prefab.tscn" id="1_chpk7"]
 [ext_resource type="PackedScene" uid="uid://gube006h24ke" path="res://Scenes/Environment_1.tscn" id="4_mn51k"]
 [ext_resource type="Script" uid="uid://cwxe8tbfgoo6u" path="res://Scripts/Managers/MainGameplayManager.gd" id="5_54bfu"]
 
@@ -30,7 +29,3 @@ metadata/_custom_type_script = "uid://cwxe8tbfgoo6u"
 
 [node name="Test" type="Node" parent="."]
 process_mode = 4
-
-[node name="Player_1" parent="Test" instance=ExtResource("1_chpk7")]
-visible = false
-position = Vector2(113, 208)
