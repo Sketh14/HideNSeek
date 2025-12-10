@@ -15,7 +15,7 @@ func _ready():
 
 	var spawnIndex = 0
 	# Instantiate players
-	for player in GlobalConfig.PlayerList:
+	for player in GlobalManager.PlayerList:
 		var currPlayer = _playerPrefab.instantiate() as Node2D
 		currPlayer.name = PLAYER + str(player.Id)
 		(currPlayer as PlayerController).PInfo = player
@@ -25,3 +25,8 @@ func _ready():
 		spawnIndex += 1
 
 		# print("Instantiating Player | Name: ", currPlayer.name)
+
+	GlobalManager.OnPlayerDisconnected.connect(RemovePlayerFromTree)
+
+func RemovePlayerFromTree(childIndex: int):
+	_playerHolder.get_child(childIndex).queue_free()

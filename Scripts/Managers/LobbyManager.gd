@@ -28,7 +28,7 @@ const SERVER_ID: int = 1
 const PLAYER: String = "Player_"
 
 func _init():
-	GlobalConfig.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
+	GlobalManager.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
 
 func _ready():
 	# _mainGameplayManager = get_tree().root.get_node(UniversalConstants.MAIN_GAMEPLAY_MANAGER_PATH) as MainGameplayManager
@@ -57,6 +57,11 @@ func PeerConnected(id: int) -> void:
 ##
 func PeerDisConnected(id: int) -> void:
 	print("Player DisConnected | ID: ", id)
+	var listSize = GlobalManager.PlayerList.size()
+	for i in listSize:
+		if (GlobalManager.PlayerList[i].Id == id):
+			GlobalManager.PlayerList.remove_at(i)
+			GlobalManager.OnPlayerDisconnected.emit(i)
 
 ##
 ## Runs when the connection is successful and only runs on the hosts
@@ -97,15 +102,15 @@ func JoinGame() -> void:
 	multiplayer.multiplayer_peer = _multiplayerPeer
 
 	if (_nameLE.text.is_empty()):
-		# var playerCount = GlobalConfig.PlayerList.size()
+		# var playerCount = GlobalManager.PlayerList.size()
 		# _nameLE.text = PLAYER + "00" + char(playerCount)
 		_nameLE.text = PLAYER + str(multiplayer.get_unique_id())
 
-	print("Joining Game | playerCount: ", GlobalConfig.PlayerList.size())
+	print("Joining Game | playerCount: ", GlobalManager.PlayerList.size())
 
 func StartGameRequested() -> void:
 	print(" ----------------------- List of Players: -----------------------")
-	for player in GlobalConfig.PlayerList:
+	for player in GlobalManager.PlayerList:
 		print("Player[", player.Name, "] | Id: ", player.Id)
 
 	StartGame.rpc()
@@ -153,23 +158,23 @@ func SendPlayerInformation(plName: String, plId: int):
 	playerInfo.Id = plId
 	playerInfo.Score = 0
 
-	var playerCount: int = GlobalConfig.PlayerList.size()
+	var playerCount: int = GlobalManager.PlayerList.size()
 	var alreadyExists: bool = false
 	for pIndex in playerCount:
-		if (GlobalConfig.PlayerList[pIndex].Id == plId):
+		if (GlobalManager.PlayerList[pIndex].Id == plId):
 			alreadyExists = true
 			print("Player Already Exists! | Id: ", plId, " | name: ", plName)
 			break
 
 	if (!alreadyExists):
-		GlobalConfig.PlayerList.append(playerInfo)
+		GlobalManager.PlayerList.append(playerInfo)
 
 	# Broadcast all the players info so everyone knows about it
 	if (multiplayer.is_server()):
-		for player in GlobalConfig.PlayerList:
+		for player in GlobalManager.PlayerList:
 			SendPlayerInformation.rpc(player.Name, player.Id)
 
 
 func NameEntered(textVal: String) -> void:
 	# print("Line Edit | Name Changed : ", textVal)
-	GlobalConfig.CurrPlayerInfo.Name = textVal
+	GlobalManager.CurrPlayerInfo.Name = textVal
