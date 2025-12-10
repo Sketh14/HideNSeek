@@ -22,12 +22,13 @@ enum PlayerState {
     INTERACTED = (1 << 2),
 }
 
-const MAIN_GAMEPLAY_PATH = "res://Scenes/MainGameplay.tscn"
+const MAIN_GAMEPLAY_SCENE_PATH = "res://Scenes/MainGameplay.tscn"
+const MAIN_GAMEPLAY_MANAGER_PATH = "MainGameplay/MainGameplayManager"
 
-# ------------------------------------------------------ TEST ------------------------------------------------------ 
-const BULLET_PATH = "res://Prefab/Bullet_Prefab.tscn"
-# ------------------------------------------------------ TEST ------------------------------------------------------ 
+const BULLET_PREFAB_PATH = "res://Prefab/Bullet_Prefab.tscn"
+const PLAYER_PREFAB_PATH = "res://Prefab/Player_Prefab.tscn"
 
 class PlayerInfo:
     var Name: String
     var Id: int
+    var Score: int

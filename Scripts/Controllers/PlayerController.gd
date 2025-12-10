@@ -8,6 +8,10 @@ extends RigidBody2D
 @export var _gunHolder: Node2D
 @export var _shootPoint: Node2D
 
+#               SHOOTING
+@export var _shootRate: float = 0.5
+@export var _shootRateMult: float = 2.0
+
 #               STATE
 var _playerState: int # UniversalConstants.PlayerState
 
@@ -15,6 +19,9 @@ var _playerState: int # UniversalConstants.PlayerState
 var _playerInputState: int # UniversalConstants.PlayerInputState
 var _walkDirection: Vector2
 var _lookDirection: Vector2
+
+#               SHOOTING
+var _currShootTime: float
 
 #               PREFAB
 var _bulletPrefab: Resource
@@ -30,10 +37,18 @@ const INPUT_SHOOT: String = "Shoot"
 
 func _ready():
 	# TEST
-	_bulletPrefab = load(UniversalConstants.BULLET_PATH)
+	_bulletPrefab = load(UniversalConstants.BULLET_PREFAB_PATH)
+	_currShootTime = _shootRate
 
 func _process(_delta):
 	_gunHolder.look_at(get_viewport().get_mouse_position())
+
+	if ((_playerInputState & UniversalConstants.PlayerInputState.SHOOT) != 0):
+		_currShootTime -= _delta * _shootRateMult
+
+		if (_currShootTime <= 0):
+			_currShootTime = _shootRate
+			SpawnBullet()
 
 func _physics_process(_delta: float) -> void:
 	linear_velocity = _moveSpeed * _walkDirection * MOVE_SPEED_MULT

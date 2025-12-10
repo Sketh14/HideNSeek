@@ -18,13 +18,19 @@ var _multiplayerPeer: ENetMultiplayerPeer
 
 var _gameStarted: bool
 
-const PRESSED = "pressed"
-const TEXT_SUBMITTED = "text_submitted"
+#			SCRIPT-REFERENCES
+# var _mainGameplayManager: MainGameplayManager
+
+const PRESSED: String = "pressed"
+const TEXT_SUBMITTED: String = "text_submitted"
+
+const SERVER_ID: int = 1
 
 func _init():
 	GlobalConfig.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
 
 func _ready():
+	# _mainGameplayManager = get_tree().root.get_node(UniversalConstants.MAIN_GAMEPLAY_MANAGER_PATH) as MainGameplayManager
 	multiplayer.peer_connected.connect(PeerConnected)
 	multiplayer.peer_disconnected.connect(PeerDisConnected)
 	multiplayer.connected_to_server.connect(ConnectedToServer)
@@ -36,7 +42,34 @@ func _ready():
 	_startBt.connect(PRESSED, StartGameRequested)
 
 	_nameLE.connect(TEXT_SUBMITTED, NameEntered) # , Callable(self, NameEntered).bind(_nameLE.text))
-	
+
+##
+## Runs when a player connects and runs on all peers [br]
+## id -> id of the player that connected
+##
+func PeerConnected(id: int) -> void:
+	print("Player Connected | ID: ", id)
+
+##
+## Runs when a player disconnects and runs on all peers [br]
+## id -> id of the player that disconnected
+##
+func PeerDisConnected(id: int) -> void:
+	print("Player DisConnected | ID: ", id)
+
+##
+## Runs when the connection is successful and only runs on the hosts
+##
+func ConnectedToServer() -> void:
+	print("Connected To Server")
+	SendPlayerInformation.bind(_nameLE.text, multiplayer.get_unique_id()).rpc_id(SERVER_ID)
+
+##
+## Runs when the connection fails and only runs on the hosts
+##
+func ConnectionFailed() -> void:
+	print("Connection FAILED")
+
 func HostGame() -> void:
 	_multiplayerPeer = ENetMultiplayerPeer.new()
 	var serverStatus = _multiplayerPeer.create_server(_port, _maxClients)
@@ -48,7 +81,9 @@ func HostGame() -> void:
 	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
 	multiplayer.multiplayer_peer = _multiplayerPeer
 
-	print("Waiting for players")
+	SendPlayerInformation(_nameLE.text, 1)
+
+	print("Game Hosted | Waiting for players")
 
 func JoinGame() -> void:
 	_multiplayerPeer = ENetMultiplayerPeer.new()
@@ -60,6 +95,10 @@ func JoinGame() -> void:
 	print("Joining Game")
 
 func StartGameRequested() -> void:
+	print(" ----------------------- List of Players: -----------------------")
+	for player in GlobalConfig.PlayerList:
+		print("Player[", player.Name, "] | Id: ", player.Id)
+
 	StartGame.rpc()
 
 @rpc("any_peer", "call_local", "reliable", 0)
@@ -71,16 +110,16 @@ func StartGame():
 	var loadStatus
 	var loadProgress: Array[float]
 
-	ResourceLoader.load_threaded_request(UniversalConstants.MAIN_GAMEPLAY_PATH)
+	ResourceLoader.load_threaded_request(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH)
 	print("Loading Main Gameplay")
 
 	while (true):
 		await get_tree().create_timer(LOAD_CHECK_TIME).timeout
 
-		loadStatus = ResourceLoader.load_threaded_get_status(UniversalConstants.MAIN_GAMEPLAY_PATH, loadProgress)
+		loadStatus = ResourceLoader.load_threaded_get_status(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH, loadProgress)
 
 		if (loadStatus == ResourceLoader.THREAD_LOAD_LOADED):
-			var loadedScene = ResourceLoader.load_threaded_get(UniversalConstants.MAIN_GAMEPLAY_PATH)
+			var loadedScene = ResourceLoader.load_threaded_get(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH)
 
 			if (loadedScene != null):
 				var mainGameplayInstance = loadedScene.instantiate()
@@ -97,32 +136,28 @@ func StartGame():
 			pass
 		elif (loadStatus == ResourceLoader.THREAD_LOAD_FAILED):
 			print("Main Gameplay Loading Failed")
-		
-##
-## Runs when a player connects and runs on all peers [br]
-## id -> id of the player that connected
-##
-func PeerConnected(id: int) -> void:
-	print("Player Connected | ID: ", id)
 
-##
-## Runs when a player disconnects and runs on all peers [br]
-## id -> id of the player that disconnected
-##
-func PeerDisConnected(id: int) -> void:
-	print("Player DisConnected | ID: ", id)
+@rpc("any_peer")
+func SendPlayerInformation(plName: String, plId: int):
+	var playerInfo: UniversalConstants.PlayerInfo = UniversalConstants.PlayerInfo.new()
+	playerInfo.Name = plName
+	playerInfo.Id = plId
+	playerInfo.Score = 0
 
-##
-## Runs when the connection is successful and only runs on the clients
-##
-func ConnectedToServer() -> void:
-	print("Connected To Server")
+	var playerCount: int = GlobalConfig.PlayerList.size()
+	var alreadyExists: bool = false
+	for pIndex in playerCount:
+		if (GlobalConfig.PlayerList[pIndex].Id == plId):
+			alreadyExists = true
+			break
+	if (!alreadyExists):
+		GlobalConfig.PlayerList.append(playerInfo)
 
-##
-## Runs when the connection fails and only runs on the clients
-##
-func ConnectionFailed() -> void:
-	print("Connection FAILED")
+	# Broadcast all the players info so everyone knows about it
+	if (multiplayer.is_server()):
+		for player in GlobalConfig.PlayerList:
+			SendPlayerInformation.rpc(player.Name, player.Id)
+
 
 func NameEntered(textVal: String) -> void:
 	# print("Line Edit | Name Changed : ", textVal)

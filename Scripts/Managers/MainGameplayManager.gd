@@ -1,5 +1,24 @@
 class_name MainGameplayManager
 extends Node
 
+#               PLAYER
+@export var _spawnPoints: Array[Node2D]
+@export var _playerHolder: Node
+
+#               PLAYER
+var _playerPrefab: Resource
+
+const PLAYER: String = "Player_"
+
 func _ready():
-    pass
+	_playerPrefab = load(UniversalConstants.PLAYER_PREFAB_PATH)
+
+	var spawnIndex = 0
+	# Instantiate players
+	for player in GlobalConfig.PlayerList:
+		var currPlayer = _playerPrefab.instantiate() as Node2D
+		currPlayer.name = PLAYER + str(player.Id)
+		_playerHolder.add_child(currPlayer)
+
+		currPlayer.transform.origin = _spawnPoints[spawnIndex].transform.origin
+		spawnIndex += 1
