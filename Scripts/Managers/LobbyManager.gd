@@ -26,6 +26,7 @@ const TEXT_SUBMITTED: String = "text_submitted"
 
 const SERVER_ID: int = 1
 const PLAYER: String = "Player_"
+const SERVER_ARGUMENT: String = "--server"
 
 func _init():
 	GlobalManager.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
@@ -38,11 +39,15 @@ func _ready():
 	multiplayer.connection_failed.connect(ConnectionFailed)
 
 	# UI Connection
-	_hostBt.connect(PRESSED, HostGame)
+	_hostBt.connect(PRESSED, HostGameRequested)
 	_joinBt.connect(PRESSED, JoinGame)
 	_startBt.connect(PRESSED, StartGameRequested)
 
 	_nameLE.connect(TEXT_SUBMITTED, NameEntered) # , Callable(self, NameEntered).bind(_nameLE.text))
+
+	if (OS.get_cmdline_args().has(SERVER_ARGUMENT)):
+		print("Game Hosted | Waiting for players")
+		HostGame()
 
 ##
 ## Runs when a player connects and runs on all peers [br]
@@ -76,6 +81,15 @@ func ConnectedToServer() -> void:
 func ConnectionFailed() -> void:
 	print("Connection FAILED")
 
+func HostGameRequested() -> void:
+	HostGame()
+	print("Game Hosted | Waiting for players")
+
+	if (_nameLE.text.is_empty()):
+		_nameLE.text = PLAYER + str(SERVER_ID)
+
+	SendPlayerInformation(_nameLE.text, 1)
+
 func HostGame() -> void:
 	_multiplayerPeer = ENetMultiplayerPeer.new()
 	var serverStatus = _multiplayerPeer.create_server(_port, _maxClients)
@@ -86,13 +100,6 @@ func HostGame() -> void:
 
 	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
 	multiplayer.multiplayer_peer = _multiplayerPeer
-
-	if (_nameLE.text.is_empty()):
-		_nameLE.text = PLAYER + str(SERVER_ID)
-
-	SendPlayerInformation(_nameLE.text, 1)
-
-	print("Game Hosted | Waiting for players")
 
 func JoinGame() -> void:
 	_multiplayerPeer = ENetMultiplayerPeer.new()
