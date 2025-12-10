@@ -22,6 +22,8 @@ enum PlayerState {
     INTERACTED = (1 << 2),
 }
 
+const MAIN_GAMEPLAY_PATH = "res://Scenes/MainGameplay.tscn"
+
 # ------------------------------------------------------ TEST ------------------------------------------------------ 
 const BULLET_PATH = "res://Prefab/Bullet_Prefab.tscn"
 # ------------------------------------------------------ TEST ------------------------------------------------------ 
