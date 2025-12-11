@@ -1,7 +1,12 @@
-[gd_scene load_steps=3 format=3 uid="uid://dw63tbfw61u6l"]
+[gd_scene load_steps=5 format=3 uid="uid://dw63tbfw61u6l"]
 
+[ext_resource type="Texture2D" uid="uid://cguu0m3w7r7wt" path="res://Sprites/Environment_Tilemap.png" id="3_chpk7"]
 [ext_resource type="PackedScene" uid="uid://gube006h24ke" path="res://Scenes/Environment_1.tscn" id="4_mn51k"]
 [ext_resource type="Script" uid="uid://cwxe8tbfgoo6u" path="res://Scripts/Managers/MainGameplayManager.gd" id="5_54bfu"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mn51k"]
+radius = 9.0
+height = 50.0
 
 [node name="MainGameplay" type="Node2D"]
 
@@ -28,4 +33,14 @@ _playerHolder = NodePath("../PlayerList")
 metadata/_custom_type_script = "uid://cwxe8tbfgoo6u"
 
 [node name="Test" type="Node" parent="."]
-process_mode = 4
+
+[node name="TestDetectionArea2D" type="Area2D" parent="Test"]
+position = Vector2(308, 211)
+
+[node name="TestDetection_CS2D2" type="CollisionShape2D" parent="Test/TestDetectionArea2D"]
+shape = SubResource("CapsuleShape2D_mn51k")
+
+[node name="TestDetection_Sprite2D" type="Sprite2D" parent="Test/TestDetectionArea2D"]
+texture = ExtResource("3_chpk7")
+region_enabled = true
+region_rect = Rect2(237, 50, 17, 34)

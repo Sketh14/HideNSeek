@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://dna5t5dkv74h8"]
+[gd_scene load_steps=7 format=3 uid="uid://dna5t5dkv74h8"]
 
 [ext_resource type="Script" uid="uid://chaqaadohrmer" path="res://Scripts/Controllers/PlayerController.gd" id="1_sfh5p"]
 [ext_resource type="Texture2D" uid="uid://c4rtgykpxc34a" path="res://icon.svg" id="2_a0k84"]
@@ -16,7 +16,11 @@ properties/1/path = NodePath(".:_syncRot")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer", "_nameLabel")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_sfh5p"]
+radius = 24.0
+
+[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer", "_nameLabel", "_playerDetectionArea")]
+collision_layer = 8
 lock_rotation = true
 script = ExtResource("1_sfh5p")
 _moveSpeed = 20.0
@@ -24,6 +28,7 @@ _gunHolder = NodePath("GunHolder")
 _shootPoint = NodePath("GunHolder/ShootPoint")
 _multiplayerSyncronizer = NodePath("MultiplayerSynchronizer")
 _nameLabel = NodePath("PlayerName")
+_playerDetectionArea = NodePath("PlayerDetection_A2D")
 
 [node name="PlayerSprite" type="Sprite2D" parent="."]
 scale = Vector2(0.2, 0.2)
@@ -54,3 +59,9 @@ offset_left = -28.0
 offset_top = -36.0
 offset_right = 28.0
 offset_bottom = -13.0
+
+[node name="PlayerDetection_A2D" type="Area2D" parent="."]
+collision_mask = 8
+
+[node name="Player_CS2D2" type="CollisionShape2D" parent="PlayerDetection_A2D"]
+shape = SubResource("CircleShape2D_sfh5p")
