@@ -31,8 +31,12 @@ mono_crash.*.json
 #/[Ss]prites/
 /[Aa]udio/
 /[Mm]odel/
+/[Pp]lugins/
 /[Ll]ightmaps/[Tt]est_1
 /[Ll]ightmaps/[Tt]est_2
 
 Logs.txt
 debug_draw_3d
+
+Plans.drawio
+.$Plans.drawio.bkp
