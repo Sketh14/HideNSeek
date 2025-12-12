@@ -22,6 +22,15 @@ enum PlayerState {
     INTERACTED = (1 << 2),
 }
 
+enum MultiplayerStatus {
+    NONE = 0,
+    HOST_GAME = 1,
+    JOIN_GAME_REQUESTED = 2,
+    JOIN_GAME_ACCEPTED = 3,
+    START_GAME = 4,
+    EXIT_GAME = 5,
+}
+
 const MAIN_GAMEPLAY_SCENE_PATH = "res://Scenes/MainGameplay.tscn"
 const MAIN_GAMEPLAY_MANAGER_PATH = "MainGameplay/MainGameplayManager"
 

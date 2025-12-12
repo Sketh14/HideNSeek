@@ -19,7 +19,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GlobalManager="*res://Scripts/Global/GlobalManager.gd"
+MultiplayerManager="*res://Scripts/Managers/MultiplayerManager.gd"
 
 [debug_draw_3d]
 

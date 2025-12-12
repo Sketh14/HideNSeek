@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://dkrmp0tdi8vr4"]
+
+[ext_resource type="Script" uid="uid://djeueiamm0nvk" path="res://Scripts/Managers/MultiplayerManager.gd" id="1_xq4sb"]
+
+[node name="Multiplayer" type="Node"]
+
+[node name="MultiplayerManager" type="Node" parent="."]
+script = ExtResource("1_xq4sb")
+metadata/_custom_type_script = "uid://djeueiamm0nvk"

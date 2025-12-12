@@ -28,16 +28,8 @@ const SERVER_ID: int = 1
 const PLAYER: String = "Player_"
 const SERVER_ARGUMENT: String = "--server"
 
-func _init():
-	GlobalManager.CurrPlayerInfo = UniversalConstants.PlayerInfo.new()
-
 func _ready():
 	# _mainGameplayManager = get_tree().root.get_node(UniversalConstants.MAIN_GAMEPLAY_MANAGER_PATH) as MainGameplayManager
-	multiplayer.peer_connected.connect(PeerConnected)
-	multiplayer.peer_disconnected.connect(PeerDisConnected)
-	multiplayer.connected_to_server.connect(ConnectedToServer)
-	multiplayer.connection_failed.connect(ConnectionFailed)
-
 	# UI Connection
 	_hostBt.connect(PRESSED, HostGameRequested)
 	_joinBt.connect(PRESSED, JoinGame)
@@ -45,79 +37,35 @@ func _ready():
 
 	_nameLE.connect(TEXT_SUBMITTED, NameEntered) # , Callable(self, NameEntered).bind(_nameLE.text))
 
-	if (OS.get_cmdline_args().has(SERVER_ARGUMENT)):
-		print("Game Hosted | Waiting for players")
-		HostGame()
+	MultiplayerManager.OnMultiplayerRequest.connect(HandleMultiplayerRequest)
 
-##
-## Runs when a player connects and runs on all peers [br]
-## id -> id of the player that connected
-##
-func PeerConnected(id: int) -> void:
-	print("Player Connected | ID: ", id)
-
-##
-## Runs when a player disconnects and runs on all peers [br]
-## id -> id of the player that disconnected
-##
-func PeerDisConnected(id: int) -> void:
-	print("Player DisConnected | ID: ", id)
-	var listSize = GlobalManager.PlayerList.size()
-	for i in listSize:
-		if (GlobalManager.PlayerList[i].Id == id):
-			GlobalManager.PlayerList.remove_at(i)
-			GlobalManager.OnPlayerDisconnected.emit(i)
-
-##
-## Runs when the connection is successful and only runs on the hosts
-##
-func ConnectedToServer() -> void:
-	print("Connected To Server")
-	SendPlayerInformation.rpc_id(SERVER_ID, _nameLE.text, multiplayer.get_unique_id())
-
-##
-## Runs when the connection fails and only runs on the hosts
-##
-func ConnectionFailed() -> void:
-	print("Connection FAILED")
+func HandleMultiplayerRequest(request: UniversalConstants.MultiplayerStatus):
+	match request:
+		UniversalConstants.MultiplayerStatus.JOIN_GAME_ACCEPTED:
+			if (_nameLE.text.is_empty()):
+				# var playerCount = MultiplayerManager.PlayerList.size()
+				# _nameLE.text = PLAYER + "00" + char(playerCount)
+				_nameLE.text = PLAYER + str(MultiplayerManager.CurrPlayerInfo.Id)
 
 func HostGameRequested() -> void:
-	HostGame()
-	print("Game Hosted | Waiting for players")
-
 	if (_nameLE.text.is_empty()):
 		_nameLE.text = PLAYER + str(SERVER_ID)
 
-	SendPlayerInformation(_nameLE.text, 1)
+	MultiplayerManager.CurrPlayerInfo.Name = _nameLE.text
+	MultiplayerManager.CurrPlayerInfo.Id = 1
+	MultiplayerManager.OnMultiplayerRequest.emit(UniversalConstants.MultiplayerStatus.HOST_GAME)
+	print("Game Hosted | Waiting for players")
 
-func HostGame() -> void:
-	_multiplayerPeer = ENetMultiplayerPeer.new()
-	var serverStatus = _multiplayerPeer.create_server(_port, _maxClients)
-
-	if (serverStatus != OK):
-		print("Server cannot be created! | Err: ", serverStatus)
-		return
-
-	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
-	multiplayer.multiplayer_peer = _multiplayerPeer
+	# SendPlayerInformation(_nameLE.text, 1)
 
 func JoinGame() -> void:
-	_multiplayerPeer = ENetMultiplayerPeer.new()
-
-	_multiplayerPeer.create_client(_address, _port)
-	_multiplayerPeer.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
-	multiplayer.multiplayer_peer = _multiplayerPeer
-
-	if (_nameLE.text.is_empty()):
-		# var playerCount = GlobalManager.PlayerList.size()
-		# _nameLE.text = PLAYER + "00" + char(playerCount)
-		_nameLE.text = PLAYER + str(multiplayer.get_unique_id())
-
-	print("Joining Game | playerCount: ", GlobalManager.PlayerList.size())
+	MultiplayerManager.CurrPlayerInfo.Name = _nameLE.text
+	MultiplayerManager.OnMultiplayerRequest.emit(UniversalConstants.MultiplayerStatus.JOIN_GAME_REQUESTED)
+	print("Joining Game | playerCount: ", MultiplayerManager.PlayerList.size())
 
 func StartGameRequested() -> void:
 	print(" ----------------------- List of Players: -----------------------")
-	for player in GlobalManager.PlayerList:
+	for player in MultiplayerManager.PlayerList:
 		print("Player[", player.Name, "] | Id: ", player.Id)
 
 	StartGame.rpc()
@@ -165,23 +113,23 @@ func SendPlayerInformation(plName: String, plId: int):
 	playerInfo.Id = plId
 	playerInfo.Score = 0
 
-	var playerCount: int = GlobalManager.PlayerList.size()
+	var playerCount: int = MultiplayerManager.PlayerList.size()
 	var alreadyExists: bool = false
 	for pIndex in playerCount:
-		if (GlobalManager.PlayerList[pIndex].Id == plId):
+		if (MultiplayerManager.PlayerList[pIndex].Id == plId):
 			alreadyExists = true
 			print("Player Already Exists! | Id: ", plId, " | name: ", plName)
 			break
 
 	if (!alreadyExists):
-		GlobalManager.PlayerList.append(playerInfo)
+		MultiplayerManager.PlayerList.append(playerInfo)
 
 	# Broadcast all the players info so everyone knows about it
 	if (multiplayer.is_server()):
-		for player in GlobalManager.PlayerList:
+		for player in MultiplayerManager.PlayerList:
 			SendPlayerInformation.rpc(player.Name, player.Id)
 
 
 func NameEntered(textVal: String) -> void:
 	# print("Line Edit | Name Changed : ", textVal)
-	GlobalManager.CurrPlayerInfo.Name = textVal
+	MultiplayerManager.CurrPlayerInfo.Name = textVal
