@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GlobalConfig="*uid://dxxvcmfjdwice"
 MultiplayerManager="*res://Scripts/Managers/MultiplayerManager.gd"
 
 [debug_draw_3d]

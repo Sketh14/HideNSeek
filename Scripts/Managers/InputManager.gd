@@ -22,7 +22,7 @@ var _virtualJoyStick: VirtualJoystick # TODO: Replace
 
 # 		TEST VARIABLES
 @export var _useJoyStick: bool = false
-# var _debugMouseModeToggle: bool
+var _debugMouseModeToggle: bool
 
 const WALKING_THRESHOLD: float = 0.4
 
@@ -40,12 +40,12 @@ enum InputEventEnum {
 	NONE
 	} # Didn't want to put these in separate enum
 
-enum InputState {IDLE = 0, MOVING = (1 << 0),
-				FORWARD = (1 << 1), BACK = (1 << 2),
-				LEFT = (1 << 3), RIGHT = (1 << 4), SPRINT = (1 << 5),
-				INTERACTING = (1 << 6), INTERACTED = (1 << 7),
-                SPRINTING_START = (1 << 8), SPRINTING_END = (1 << 9),
-				PAUSED = (1 << 10), }
+enum InputState {IDLE = 0, MOVING = (1 << 0), SHOOTING = (1 << 1),
+				FORWARD = (1 << 2), BACK = (1 << 3),
+				LEFT = (1 << 4), RIGHT = (1 << 5), SPRINT = (1 << 6),
+				INTERACTING = (1 << 7), INTERACTED = (1 << 8),
+                SPRINTING_START = (1 << 9), SPRINTING_END = (1 << 10),
+				PAUSED = (1 << 11), }
 
 func _ready():
 	# _mainGameplayManager = get_tree().get_root().get_node(UniversalConstant.MAIN_GAMEPLAY_CONTROLLER_PATH) as MainGameplayManager          #TODO: Replace
@@ -62,8 +62,8 @@ func UpdateJoyStick(action: VirtualJoystick.JSActionEnum):
 """
 
 func _input(event: InputEvent) -> void:
-	"""
-	if (event.is_action_pressed(INPUT_EVENT[InputEventEnum.TOGGLE_POINTER_DEBUG])):
+	# """
+	if (GlobalConfig.PointerDebugEnabled && event.is_action_pressed(INPUT_EVENT[InputEventEnum.TOGGLE_POINTER_DEBUG])):
 		_debugMouseModeToggle = !_debugMouseModeToggle
 
 		if (!_debugMouseModeToggle):
@@ -74,7 +74,7 @@ func _input(event: InputEvent) -> void:
 
 	if (DisableInput): return
 	
-	if (event && ((event is InputEventKey && event.keycode == KEY_BACK) 
+	if (event && ((event is InputEventKey && event.keycode == KEY_BACK)
 		|| (event.is_action_pressed(INPUT_EVENT[InputEventEnum.PAUSE])))):
 		OnInputAction.emit(InputState.PAUSED)
 		# _mainGameplayManager.OnUIRequest.emit(UniversalConstant.UIUpdate.SHOW_PAUSE, 0.0)           #TODO: Replace
@@ -125,7 +125,7 @@ func _input(event: InputEvent) -> void:
 
 		return
 	elif event is InputEventMouseMotion:
-		LookVec = event.relative
+		LookVec = event.position
 		
 # ------------------------------- KEYBOARD CONTROLS ------------------------------- 
 	# _walkDirection = Vector3.ZERO
@@ -135,6 +135,7 @@ func _input(event: InputEvent) -> void:
 	elif (event.is_action_released(INPUT_EVENT[InputEventEnum.FORWARD])):
 		_inputState &= ~InputState.FORWARD
 		if ((_inputState & InputState.BACK) != 0): MoveVec.y = 1.0 # Dont like this
+		else: MoveVec.y = 0
 
 	elif (event.is_action_pressed(INPUT_EVENT[InputEventEnum.BACK])):
 		_inputState |= InputState.BACK
@@ -142,8 +143,7 @@ func _input(event: InputEvent) -> void:
 	elif (event.is_action_released(INPUT_EVENT[InputEventEnum.BACK])):
 		_inputState &= ~InputState.BACK
 		if ((_inputState & InputState.FORWARD) != 0): MoveVec.y = -1.0 # Dont like this
-
-	if ((_inputState & (InputState.FORWARD | InputState.BACK)) == 0): MoveVec.y = 0.0
+		else: MoveVec.y = 0
 
 	if (event.is_action_pressed(INPUT_EVENT[InputEventEnum.LEFT])):
 		_inputState |= InputState.LEFT
@@ -151,6 +151,7 @@ func _input(event: InputEvent) -> void:
 	elif (event.is_action_released(INPUT_EVENT[InputEventEnum.LEFT])):
 		_inputState &= ~InputState.LEFT
 		if ((_inputState & InputState.RIGHT) > 0): MoveVec.x = 1.0 # Dont like this
+		else: MoveVec.x = 0
 
 	elif (event.is_action_pressed(INPUT_EVENT[InputEventEnum.RIGHT])):
 		_inputState |= InputState.RIGHT
@@ -158,16 +159,21 @@ func _input(event: InputEvent) -> void:
 	elif (event.is_action_released(INPUT_EVENT[InputEventEnum.RIGHT])):
 		_inputState &= ~InputState.RIGHT
 		if ((_inputState & InputState.LEFT) > 0): MoveVec.x = -1.0 # Dont like this
+		else: MoveVec.x = 0
 
-	if ((_inputState & (InputState.LEFT | InputState.RIGHT)) == 0): MoveVec.x = 0.0
+	const MOVEMENT_FLAGS_TO_CHECK = (InputState.FORWARD | InputState.BACK
+			| InputState.LEFT | InputState.RIGHT)
 
-	# This should not be needed as MoveState is already visible
-	# if ((_inputState & (InputState.RIGHT | InputState.LEFT | InputState.FORWARD | InputState.BACK)) == 0):
-	# 	# OnInputAction.emit(UniversalConstant.PlayerState.IDLE)
-	# 	_mainGameplayManager.PlayerWalking = false
-	# else:
-	# 	# OnInputAction.emit(UniversalConstant.PlayerState.MOVING)
-	# 	_mainGameplayManager.PlayerWalking = true
+	if ((_inputState & MOVEMENT_FLAGS_TO_CHECK) == 0):
+		_inputState &= ~InputState.MOVING
+	else:
+		_inputState |= InputState.MOVING
+		
+	if (event.is_action_pressed(INPUT_EVENT[InputEventEnum.SHOOT])):
+		_inputState |= InputState.SHOOTING
+		# SpawnBullet.rpc()
+	elif (event.is_action_released(INPUT_EVENT[InputEventEnum.SHOOT])):
+		_inputState &= ~InputState.SHOOTING
 
 
 func old_unhandled_input(event):
