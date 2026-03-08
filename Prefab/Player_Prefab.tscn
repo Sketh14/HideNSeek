@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://dna5t5dkv74h8"]
+[gd_scene format=3 uid="uid://dna5t5dkv74h8"]
 
 [ext_resource type="Script" uid="uid://chaqaadohrmer" path="res://Scripts/Controllers/PlayerController.gd" id="1_sfh5p"]
 [ext_resource type="Texture2D" uid="uid://c4rtgykpxc34a" path="res://icon.svg" id="2_a0k84"]
@@ -19,7 +19,7 @@ properties/1/replication_mode = 1
 [sub_resource type="CircleShape2D" id="CircleShape2D_sfh5p"]
 radius = 24.0
 
-[node name="Player_Prefab" type="RigidBody2D" node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer", "_nameLabel", "_playerDetectionArea")]
+[node name="Player_Prefab" type="RigidBody2D" unique_id=77145193 node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_multiplayerSyncronizer", "_nameLabel", "_playerDetectionArea")]
 collision_layer = 8
 lock_rotation = true
 script = ExtResource("1_sfh5p")
@@ -30,38 +30,39 @@ _multiplayerSyncronizer = NodePath("MultiplayerSynchronizer")
 _nameLabel = NodePath("PlayerName")
 _playerDetectionArea = NodePath("PlayerDetection_A2D")
 
-[node name="PlayerSprite" type="Sprite2D" parent="."]
+[node name="PlayerSprite" type="Sprite2D" parent="." unique_id=1984665369]
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("2_a0k84")
 
-[node name="GunHolder" type="Node2D" parent="."]
+[node name="GunHolder" type="Node2D" parent="." unique_id=67609524]
 
-[node name="GunSprite" type="Sprite2D" parent="GunHolder"]
+[node name="GunSprite" type="Sprite2D" parent="GunHolder" unique_id=1124870566]
 position = Vector2(30, 0)
 scale = Vector2(0.8, 0.65)
 texture = ExtResource("3_eejuk")
 region_enabled = true
 region_rect = Rect2(125, 0, 24, 24)
 
-[node name="ShootPoint" type="Node2D" parent="GunHolder"]
+[node name="ShootPoint" type="Node2D" parent="GunHolder" unique_id=1584597007]
 position = Vector2(39, -1.5)
 
-[node name="Player_CS2D" type="CollisionShape2D" parent="."]
+[node name="Player_CS2D" type="CollisionShape2D" parent="." unique_id=336811108]
 shape = SubResource("CapsuleShape2D_67aja")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=549616943]
 replication_interval = 0.1
 delta_interval = 0.1
 replication_config = SubResource("SceneReplicationConfig_sfh5p")
 
-[node name="PlayerName" type="Label" parent="."]
+[node name="PlayerName" type="Label" parent="." unique_id=954529156]
 offset_left = -28.0
 offset_top = -36.0
 offset_right = 28.0
 offset_bottom = -13.0
 
-[node name="PlayerDetection_A2D" type="Area2D" parent="."]
+[node name="PlayerDetection_A2D" type="Area2D" parent="." unique_id=336585016]
+collision_layer = 8
 collision_mask = 8
 
-[node name="Player_CS2D2" type="CollisionShape2D" parent="PlayerDetection_A2D"]
+[node name="Player_CS2D2" type="CollisionShape2D" parent="PlayerDetection_A2D" unique_id=728453331]
 shape = SubResource("CircleShape2D_sfh5p")
