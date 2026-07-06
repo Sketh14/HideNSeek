@@ -1,0 +1,44 @@
+using System;
+
+namespace HideNSeek
+{
+    public class UniversalConstantCS
+    {
+        public enum GameState
+        {
+            NOT_STARTED, STUN_CHECK, REMOTE_IP_SET, CONNECTING, STARTED, QUIT,
+            LOBBY_CREATION, LOBBY_CHECK, LOBBY_JOINED
+        }
+
+        public enum PacketType : UInt32
+        {
+            SYSTEM = (1 << 0),
+            CHAT = (1 << 1),
+            ENTITY_UPDATE = (1 << 2),
+        }
+
+        public enum SubPacketType : UInt32
+        {
+            PING = (1 << 0),
+            ACK = (1 << 1),
+            CONNECT = (1 << 2),
+            BYE = (1 << 3),
+            MESSAGE = (1 << 4),
+            ACCEPT_CONNECTION = (1 << 5),
+            INPUT_KEY = (1 << 6),
+            LOBBY_CREATION = (1 << 7),
+            LOBBY_CHECK = (1 << 8),
+            LOBBY_PING = (1 << 9),
+            TEST = (1 << 30)
+        }
+
+        public const int LOBBY_CREATION_RQST_INTERVAL = 2000, LOBBY_CHECK_INTERVAL = 300, LOBBY_PING_INTERVAL = 500;
+        public const int NETWORK_INTERVAL = 200;
+
+        public const int GOOGLE_CLOUD_PORT = 8439;
+
+        public const int PACKET_TYPE_SIZE = 4;
+        public const int UINT32_SIZE = sizeof(UInt32);
+        public const int INT64_SIZE = sizeof(Int64);
+    }
+}

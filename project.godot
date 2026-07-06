@@ -18,7 +18,7 @@ config/name="HideNSeek"
 config/description="Top Down 2D Multiplayer game of Hide and Seek"
 config/version="0.0.0.1"
 run/main_scene="uid://d0fyht83cdx2e"
-config/features=PackedStringArray("4.6", "Mobile")
+config/features=PackedStringArray("4.6", "C#", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -34,6 +34,10 @@ settings/addon_root_folder="res://Plugins/debug_draw_3d"
 
 window/size/viewport_width=854
 window/size/viewport_height=480
+
+[dotnet]
+
+project/assembly_name="HideNSeek"
 
 [input]
 
