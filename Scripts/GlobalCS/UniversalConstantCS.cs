@@ -32,7 +32,7 @@ namespace HideNSeek
             TEST = (1 << 30)
         }
 
-        public const int LOBBY_CREATION_RQST_INTERVAL = 2000, LOBBY_CHECK_INTERVAL = 300, LOBBY_PING_INTERVAL = 500;
+        public const double LOBBY_CREATION_RQST_INTERVAL = 2, LOBBY_CHECK_INTERVAL = 3, LOBBY_PING_INTERVAL = 1;
         public const int NETWORK_INTERVAL = 200;
 
         public const int GOOGLE_CLOUD_PORT = 8439;

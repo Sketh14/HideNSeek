@@ -14,6 +14,8 @@ namespace HideNSeek
 {
     public partial class LobbyManagerCS : Node
     {
+        [Export] private Button _startBt { get; set; }
+
         private UdpClient _udpClient;
         private IPEndPoint _remoteEP;
 
@@ -28,10 +30,19 @@ namespace HideNSeek
             Shutdown();
         }
 
+        LobbyManagerCS()
+        {
+            _udpClient = new UdpClient(0);
+            // _remoteEP = new IPEndPoint(IPAddress.Any, GOOGLE_CLOUD_PORT);
+            _remoteEP = new IPEndPoint(IPAddress.Parse("35.209.11.97"), GOOGLE_CLOUD_PORT);
+
+            _cts = new CancellationTokenSource();
+        }
+
         public void Shutdown()
         {
             _running = false;
-            _cts.Cancel();
+            _cts?.Cancel();
         }
 
         public override void _Ready()
@@ -39,16 +50,16 @@ namespace HideNSeek
             _running = false;
             _gameState = GameState.NOT_STARTED;
 
-            _udpClient = new UdpClient(0);
-            _remoteEP = new IPEndPoint(IPAddress.Any, GOOGLE_CLOUD_PORT);
-
-            _cts = new CancellationTokenSource();
+            _startBt.Pressed += CreateLobby;
         }
 
         public void CreateLobby()
         {
+            GD.Print("CreateLobby requested");
             _running = true;
             _gameState = GameState.LOBBY_CREATION;
+
+            Task.Run(() => HandleNetwork(_cts.Token), _cts.Token);
         }
 
         // Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -59,12 +70,18 @@ namespace HideNSeek
             switch (_gameState)
             {
                 case GameState.LOBBY_CREATION:
+                    SendLobbyCreationRequest(delta);
+
                     break;
 
                 case GameState.LOBBY_CHECK:
+                    SendLobbyCheckRequest(delta);
+
                     break;
 
                 case GameState.LOBBY_JOINED:
+                    SendLobbyPing(delta);
+
                     break;
             }
         }
@@ -141,7 +158,7 @@ namespace HideNSeek
                         case SubPacketType.LOBBY_CHECK:
                             Span<byte> ipAddress = sysPac.Payload!.AsSpan(0, UINT32_SIZE);
 #if ENABLE_INFO_PRINT
-                            GD.Print(string.Join(",", sysPac.Payload!));
+                            // GD.Print(string.Join(",", sysPac.Payload!));
                             GD.Print($"Lobby IP: {new IPAddress(ipAddress)}" + $" | Port: {BitConverter.ToUInt32(sysPac.Payload!, UINT32_SIZE)}");
 #endif
 

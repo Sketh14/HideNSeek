@@ -1,21 +1,17 @@
-[gd_scene load_steps=2 format=3 uid="uid://d0fyht83cdx2e"]
+[gd_scene format=3 uid="uid://d0fyht83cdx2e"]
 
 [ext_resource type="Script" uid="uid://hs4pbm76hxx1" path="res://Scripts/Managers/LobbyManager.gd" id="1_tt5f1"]
+[ext_resource type="Script" uid="uid://sax8yt6kw5r" path="res://Scripts/NetworkingCS/LobbyManagerCS.cs" id="2_853f1"]
 
-[node name="Lobby" type="Control" node_paths=PackedStringArray("_hostBt", "_joinBt", "_startBt", "_nameLE")]
+[node name="Lobby" type="Control" unique_id=1107485649]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_tt5f1")
-_hostBt = NodePath("ButtonsHBox/HostBt")
-_joinBt = NodePath("ButtonsHBox/JoinBt")
-_startBt = NodePath("ButtonsHBox/StartBt")
-_nameLE = NodePath("NameLabel/NameLineEdit")
 
-[node name="ButtonsHBox" type="HBoxContainer" parent="."]
+[node name="ButtonsHBox" type="HBoxContainer" parent="." unique_id=635347424]
 layout_mode = 1
 offset_left = 75.0
 offset_top = 168.0
@@ -24,22 +20,28 @@ offset_bottom = 210.0
 theme_override_constants/separation = 56
 alignment = 1
 
-[node name="HostBt" type="Button" parent="ButtonsHBox"]
+[node name="HostBt" type="Button" parent="ButtonsHBox" unique_id=930900463]
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "HOST"
 
-[node name="JoinBt" type="Button" parent="ButtonsHBox"]
+[node name="JoinBt" type="Button" parent="ButtonsHBox" unique_id=1817659966]
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "JOIN"
 
-[node name="StartBt" type="Button" parent="ButtonsHBox"]
+[node name="StartBt" type="Button" parent="ButtonsHBox" unique_id=67769066]
+visible = false
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 text = "START"
 
-[node name="NameLabel" type="Label" parent="."]
+[node name="StartBtCS" type="Button" parent="ButtonsHBox" unique_id=1743997157]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "START"
+
+[node name="NameLabel" type="Label" parent="." unique_id=444986750]
 layout_mode = 1
 offset_left = 75.0
 offset_top = 80.0
@@ -48,7 +50,7 @@ offset_bottom = 130.0
 theme_override_font_sizes/font_size = 36
 text = "NAME :"
 
-[node name="NameLineEdit" type="LineEdit" parent="NameLabel"]
+[node name="NameLineEdit" type="LineEdit" parent="NameLabel" unique_id=1248510925]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -58,3 +60,18 @@ offset_top = 6.0
 offset_right = 471.0
 offset_bottom = 46.0
 grow_horizontal = 0
+
+[node name="LobbyManagerCS" type="Node" parent="." unique_id=1045869513 node_paths=PackedStringArray("_startBt")]
+script = ExtResource("2_853f1")
+_startBt = NodePath("../ButtonsHBox/StartBtCS")
+
+[node name="LobbyManagerl" type="Control" parent="." unique_id=882006099 node_paths=PackedStringArray("_hostBt", "_joinBt", "_startBt", "_nameLE")]
+process_mode = 4
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_tt5f1")
+_hostBt = NodePath("../ButtonsHBox/HostBt")
+_joinBt = NodePath("../ButtonsHBox/JoinBt")
+_startBt = NodePath("../ButtonsHBox/StartBt")
+_nameLE = NodePath("../NameLabel/NameLineEdit")
