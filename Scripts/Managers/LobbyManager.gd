@@ -28,7 +28,12 @@ const SERVER_ID: int = 1
 const PLAYER: String = "Player_"
 const SERVER_ARGUMENT: String = "--server"
 
+const DISABLE_SCRIPT: bool = true
+
 func _ready():
+	#Disable this script entirely
+	if (DISABLE_SCRIPT): return
+
 	# _mainGameplayManager = get_tree().root.get_node(UniversalConstants.MAIN_GAMEPLAY_MANAGER_PATH) as MainGameplayManager
 	# UI Connection
 	_hostBt.connect(PRESSED, HostGameRequested)
