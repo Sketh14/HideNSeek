@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://hs4pbm76hxx1" path="res://Scripts/Managers/LobbyManager.gd" id="1_tt5f1"]
 [ext_resource type="Script" uid="uid://sax8yt6kw5r" path="res://Scripts/NetworkingCS/LobbyManagerCS.cs" id="2_853f1"]
+[ext_resource type="Script" uid="uid://kaukd3i78oes" path="res://Scripts/Managers/New/LobbyManagerN1.gd" id="3_8saeu"]
 
 [node name="Lobby" type="Control" unique_id=1107485649]
 layout_mode = 3
@@ -79,4 +80,6 @@ _joinBt = NodePath("../ButtonsHBox/JoinBt")
 _startBt = NodePath("../ButtonsHBox/StartBtCS")
 _userNameLineEdit = NodePath("../NameLabel/NameLineEdit")
 
-[node name="GameSessionAutoload" type="Node" parent="." unique_id=3894507]
+[node name="LobbyManagerN1" type="Node" parent="." unique_id=3894507 node_paths=PackedStringArray("_lobbyManagerCS")]
+script = ExtResource("3_8saeu")
+_lobbyManagerCS = NodePath("../LobbyManagerCS")

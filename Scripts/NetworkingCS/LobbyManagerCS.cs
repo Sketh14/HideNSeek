@@ -27,6 +27,8 @@ namespace HideNSeek
         [Export] private Button _startBt { get; set; }
         [Export] private LineEdit _userNameLineEdit { get; set; }
 
+        [Signal] public delegate void OnGameStatusChangeEventHandler();
+
         private UdpClient _udpClient;
         private IPEndPoint _remoteEP, _lobbyDiscoveryEP;
 
@@ -103,6 +105,8 @@ namespace HideNSeek
 
         private void StartGame()
         {
+            GD.Print("-- StartGame requested --");
+
             SystemPacketCS sysPacTemp = new SystemPacketCS(SubPacketType.START_GAME, 0);
 
             byte[] sysPacBytes = sysPacTemp.GetBytes();
@@ -112,6 +116,8 @@ namespace HideNSeek
             _currGameSession.ClientInfoList = _clientInfoList;
 
             _gameState = GameState.STARTED;
+
+            EmitSignal(SignalName.OnGameStatusChange);
         }
 
         public void InitializeManager(bool hostLobby = true)
@@ -462,8 +468,10 @@ namespace HideNSeek
                                     nm!.PacketData!.Payload = null;
                                     nm!.PacketData!.TimeStamp = DateTime.Now.Ticks;
                                     _gameState = GameState.STARTED;
+
+                                    EmitSignal(SignalName.OnGameStatusChange);
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                        GD.Print($"Received START_GAME | {nm!.PacketData!.TimeStamp}\n");
+                                    GD.Print($"Received START_GAME | {nm!.PacketData!.TimeStamp}\n");
 #endif
 
                                     _outgoingNMQueue.Enqueue(nm);

@@ -37,6 +37,8 @@ const MAIN_GAMEPLAY_MANAGER_PATH = "MainGameplay/MainGameplayManager"
 const BULLET_PREFAB_PATH = "res://Prefab/Bullet_Prefab.tscn"
 const PLAYER_PREFAB_PATH = "res://Prefab/Player_Prefab.tscn"
 
+const LOBBY_SCENE_PATH = ""
+
 class PlayerInfo:
 	var Name: String
 	var Id: int
