@@ -1,6 +1,8 @@
 // This will be only for the Lobby
 
 #define ENABLE_INFO_PRINT
+#define DEBUG_HANDLE_MESSAGE_PRINT
+// #define DEBUG_NETWORK_PRINT
 
 using Godot;
 using System;
@@ -129,6 +131,7 @@ namespace HideNSeek
         {
             if (!_running) return;
 
+            HandleMessages();
             switch (_gameState)
             {
                 case GameState.LOBBY_CREATION:
@@ -152,6 +155,18 @@ namespace HideNSeek
 
                 case GameState.LOBBY_JOINED:
                     SendLobbyPing(delta);
+
+                    break;
+
+                case GameState.CONNECTING:
+                    SendLobbyHolePunchRequest(delta);
+
+                    break;
+
+                case GameState.STARTED:
+                    if (_isHost) break;
+
+                    SendPing(delta);
 
                     break;
             }
@@ -225,7 +240,7 @@ namespace HideNSeek
             _outgoingNMQueue.Enqueue(nm);
 
 #if DEBUG_RQST_PRINT
-            Console.WriteLine($"-- Enqueue Ping | {packetData.TimeStamp} --");
+			GD.Print($"-- Enqueue Ping | {packetData.TimeStamp} --");
 #endif
         }
 
@@ -246,7 +261,7 @@ namespace HideNSeek
             _outgoingNMQueue.Enqueue(nm);
 
 #if DEBUG_CONNECT_PRINT
-            Console.WriteLine($"-- SendLobbyHolePunchRequest | {lobCrePacket.TimeStamp} --");
+			GD.Print($"-- SendLobbyHolePunchRequest | {lobCrePacket.TimeStamp} --");
 #endif
         }
 
@@ -270,16 +285,16 @@ namespace HideNSeek
                                 {
                                     if (nm!.PacketData!.IsAck == 1)
                                     {
-#if DEBUG_RQST_PRINT
-                                        Console.WriteLine($"PING Ack Received | {nm!.PacketData!.TimeStamp}\n");
+#if DEBUG_HANDLE_MESSAGE_PRINT
+                                        GD.Print($"PING Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
                                         break;
                                     }
 
                                     sysPac = nm!.PacketData! as SystemPacketCS;
 
-#if DEBUG_RQST_PRINT
-                                    Console.WriteLine($"Received Ping | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}");
+#if DEBUG_HANDLE_MESSAGE_PRINT
+                                    GD.Print($"Received Ping | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}");
 #endif
                                     nm!.PacketData!.IsAck = 1;
                                     nm!.PacketData!.Payload = null;
@@ -294,7 +309,7 @@ namespace HideNSeek
                                     if (nm!.PacketData!.IsAck == 1)
                                     {
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                        Console.WriteLine($"CONNECT Ack Received | {nm!.PacketData!.TimeStamp}\n");
+                                        GD.Print($"CONNECT Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
                                         if (_isHost)
                                         {
@@ -332,7 +347,7 @@ namespace HideNSeek
                                     Int64 tempUserId = _currRandom.NextInt64();
 
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                    Console.WriteLine($"Received Connect | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}" +
+                                    GD.Print($"Received Connect | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}" +
                                             $" | tempUserId: {tempUserId}");
 #endif
 
@@ -357,6 +372,7 @@ namespace HideNSeek
                                 {
                                     _gameState = GameState.LOBBY_CREATED;
                                     _currStateTime = 0;
+                                    GD.Print($"-- Received LOBBY_CREATION Ack | {DateTime.Now.Ticks} --");
                                 }
 
                                 break;
@@ -366,7 +382,7 @@ namespace HideNSeek
                                 if (nm!.PacketData!.IsAck == 1)
                                 {
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                    Console.WriteLine($"-- Received LobbyPing | {DateTime.Now.Ticks} --");
+                                    GD.Print($"-- Received LobbyPing | {DateTime.Now.Ticks} --");
 #endif
                                 }
 
@@ -384,7 +400,7 @@ namespace HideNSeek
                                     _remoteEP.Port = BitConverter.ToInt32(sysPac.Payload!, UINT32_SIZE);
 
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                    Console.WriteLine($"Received Client Join Request | Client IP: {_remoteEP.Address}" + $" | Port: {_remoteEP.Port}");
+                                    GD.Print($"Received Client Join Request | Client IP: {_remoteEP.Address}" + $" | Port: {_remoteEP.Port}");
 #endif
                                 }
 
@@ -400,14 +416,15 @@ namespace HideNSeek
                                     {
                                         sysPac = nm!.PacketData as SystemPacketCS;
 
-                                        // Console.WriteLine(string.Join(",", sysPac.Payload!));
+                                        // GD.Print(string.Join(",", sysPac.Payload!));
                                         Span<byte> ipAddress = sysPac!.Payload!.AsSpan(0, UINT32_SIZE);
                                         _remoteEP.Address = new IPAddress(ipAddress);
                                         _remoteEP.Port = BitConverter.ToInt32(sysPac.Payload!, UINT32_SIZE);
                                         _gameState = GameState.CONNECTING;
+                                        _currStateTime = LOBBY_CREATION_RQST_INTERVAL;
 
 #if DEBUG_HANDLE_MESSAGE_PRINT
-                                        Console.WriteLine($"Lobby IP: {_remoteEP.Address}" + $" | Port: {_remoteEP.Port}");
+                                        GD.Print($"Lobby IP: {_remoteEP.Address}" + $" | Port: {_remoteEP.Port}");
 #endif
                                     }
                                 }
@@ -421,8 +438,8 @@ namespace HideNSeek
                                     // LOBBY_CREATOR
                                     if (nm!.PacketData!.IsAck == 1)
                                     {
-#if DEBUG_RQST_PRINT
-                                        Console.WriteLine($"START_GAME Ack Received | {nm!.PacketData!.TimeStamp}\n");
+#if DEBUG_HANDLE_MESSAGE_PRINT
+                                        GD.Print($"START_GAME Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
                                         break;
                                     }
@@ -456,7 +473,7 @@ namespace HideNSeek
                                 if (nm!.PacketData!.IsAck == 1)
                                 {
 #if DEBUG_INPUT_KEY_PRINT
-                                    Console.WriteLine($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
+									GD.Print($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
                                     break;
                                 }
@@ -464,8 +481,8 @@ namespace HideNSeek
                                 entPac = nm!.PacketData! as EntityUpdatePacketCS;
 
 #if DEBUG_INPUT_KEY_PRINT
-                                // Console.WriteLine($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
-                                Console.WriteLine($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp}");
+								// GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
+								GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp}");
 #endif
                                 // TODO:
                                 // _currKeyPressed = (ConsoleKey)BitConverter.ToInt32(nm!.PacketData!.Payload);
@@ -487,19 +504,19 @@ namespace HideNSeek
         {
             try
             {
-
                 while (_running)
                 {
                     if (_udpClient.Available > UINT32_SIZE)
                     {
                         UdpReceiveResult udpResult = await _udpClient.ReceiveAsync();
                         byte[] msgBuffer = udpResult.Buffer;
+                        // GD.Print($"-- Received Network Message --");
 
                         NetworkMessageCS nm = new NetworkMessageCS();
                         nm.SenderEP = udpResult.RemoteEndPoint;
                         nm.PacketTime = DateTime.Now;
 
-                        UInt32 pType = BitConverter.ToUInt32(msgBuffer);
+                        UInt32 pType = BitConverter.ToUInt32(msgBuffer, INT64_SIZE);
                         HNSPacketCS packetData = null;
 
                         switch ((PacketType)pType)
@@ -514,7 +531,7 @@ namespace HideNSeek
                             case PacketType.ENTITY_UPDATE:
                                 packetData = new EntityUpdatePacketCS(msgBuffer);
 #if DEBUG_NETWORK_PRINT
-                                Console.WriteLine($"-- Recived ENTITY_UPDATE --");
+								GD.Print($"-- Recived ENTITY_UPDATE --");
 #endif
                                 break;
                         }
@@ -534,7 +551,7 @@ namespace HideNSeek
                             await _udpClient.SendAsync(msgBuffer, msgBuffer.Length, sendNm.SenderEP);
 
 #if DEBUG_NETWORK_PRINT
-                            Console.WriteLine($"-- Sent Message | {sendNm!.PacketData!.TimeStamp} --");
+							GD.Print($"-- Sent Message | {sendNm!.PacketData!.TimeStamp} --");
 #endif
                         }
                     }
