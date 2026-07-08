@@ -1,0 +1,29 @@
+using Godot;
+
+using System.Collections.Generic;
+using System.Net;
+
+namespace HideNSeek
+{
+
+	public class ClientInfo
+	{
+		public IPEndPoint ClientEP;
+		public long lastTimestamp;
+
+		public ClientInfo()
+		{
+			ClientEP = new IPEndPoint(IPAddress.Any, 0);
+		}
+	}
+
+	public partial class GameSessionAutoload : Node
+	{
+        public List<ClientInfo> ClientInfoList;
+
+		public GameSessionAutoload()
+		{
+			ClientInfoList = new List<ClientInfo>();
+		}
+	}
+}

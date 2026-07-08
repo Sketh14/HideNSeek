@@ -61,12 +61,6 @@ offset_right = 471.0
 offset_bottom = 46.0
 grow_horizontal = 0
 
-[node name="LobbyManagerCS" type="Node" parent="." unique_id=1045869513 node_paths=PackedStringArray("_hostBt", "_joinBt", "_userNameLineEdit")]
-script = ExtResource("2_853f1")
-_hostBt = NodePath("../ButtonsHBox/HostBt")
-_joinBt = NodePath("../ButtonsHBox/JoinBt")
-_userNameLineEdit = NodePath("../NameLabel/NameLineEdit")
-
 [node name="LobbyManagerl" type="Control" parent="." unique_id=882006099 node_paths=PackedStringArray("_hostBt", "_joinBt", "_startBt", "_nameLE")]
 process_mode = 4
 anchors_preset = 0
@@ -77,3 +71,12 @@ _hostBt = NodePath("../ButtonsHBox/HostBt")
 _joinBt = NodePath("../ButtonsHBox/JoinBt")
 _startBt = NodePath("../ButtonsHBox/StartBt")
 _nameLE = NodePath("../NameLabel/NameLineEdit")
+
+[node name="LobbyManagerCS" type="Node" parent="." unique_id=1045869513 node_paths=PackedStringArray("_hostBt", "_joinBt", "_startBt", "_userNameLineEdit")]
+script = ExtResource("2_853f1")
+_hostBt = NodePath("../ButtonsHBox/HostBt")
+_joinBt = NodePath("../ButtonsHBox/JoinBt")
+_startBt = NodePath("../ButtonsHBox/StartBtCS")
+_userNameLineEdit = NodePath("../NameLabel/NameLineEdit")
+
+[node name="GameSessionAutoload" type="Node" parent="." unique_id=3894507]

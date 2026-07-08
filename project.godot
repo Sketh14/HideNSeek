@@ -25,6 +25,7 @@ config/icon="res://icon.svg"
 
 GlobalConfig="*uid://dxxvcmfjdwice"
 MultiplayerManager="*res://Scripts/Managers/MultiplayerManager.gd"
+GameSessionAutoload="*uid://elphm8sgp2jo"
 
 [debug_draw_3d]
 

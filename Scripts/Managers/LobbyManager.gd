@@ -9,6 +9,7 @@ extends Control
 @export var _nameLE: LineEdit
 
 #			MULTIPLAYER
+@warning_ignore_start("UNUSED_PRIVATE_CLASS_VARIABLE")
 @export var _port: int = 8910
 @export var _address: String = "127.0.0.1"
 @export var _maxClients: int = 2

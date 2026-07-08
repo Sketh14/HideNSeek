@@ -22,19 +22,9 @@ namespace HideNSeek
 {
     public partial class LobbyManagerCS : Node
     {
-        internal class ClientInfo
-        {
-            public IPEndPoint ClientEP;
-            public long lastTimestamp;
-
-            public ClientInfo()
-            {
-                ClientEP = new IPEndPoint(IPAddress.Any, 0);
-            }
-        }
-
         [Export] private Button _hostBt { get; set; }
         [Export] private Button _joinBt { get; set; }
+        [Export] private Button _startBt { get; set; }
         [Export] private LineEdit _userNameLineEdit { get; set; }
 
         private UdpClient _udpClient;
@@ -48,6 +38,8 @@ namespace HideNSeek
         private Int64 _userId;
 
         private List<ClientInfo> _clientInfoList;
+        private GameSessionAutoload _currGameSession;
+
         private ConcurrentQueue<NetworkMessageCS> _incomingNMQueue;
         private ConcurrentQueue<NetworkMessageCS> _outgoingNMQueue;
 
@@ -89,6 +81,7 @@ namespace HideNSeek
 
         public override void _ExitTree()
         {
+            _startBt.Pressed -= StartGame;
 
             base._ExitTree();
         }
@@ -98,10 +91,27 @@ namespace HideNSeek
             _running = false;
             _gameState = GameState.NOT_STARTED;
 
+            _currGameSession = GetNode<GameSessionAutoload>("/root/GameSessionAutoload");
+
             _userNameLineEdit.Text = TEST_USERNAME_CLIENT1;
 
             _hostBt.Pressed += () => InitializeManager(hostLobby: true);
             _joinBt.Pressed += () => InitializeManager(hostLobby: false);
+
+            _startBt.Pressed += StartGame;
+        }
+
+        private void StartGame()
+        {
+            SystemPacketCS sysPacTemp = new SystemPacketCS(SubPacketType.START_GAME, 0);
+
+            byte[] sysPacBytes = sysPacTemp.GetBytes();
+            NetworkMessageCS nmTemp = new NetworkMessageCS(_remoteEP, sysPacBytes, DateTime.Now);
+            _outgoingNMQueue.Enqueue(nmTemp);
+
+            _currGameSession.ClientInfoList = _clientInfoList;
+
+            _gameState = GameState.STARTED;
         }
 
         public void InitializeManager(bool hostLobby = true)
@@ -314,6 +324,24 @@ namespace HideNSeek
                                         if (_isHost)
                                         {
                                             _clientAwaiting = false;
+
+                                            //TODO: Once Ack is received from the client, it is confirmed that the client exists, so add to the list
+                                            int i = 0;
+                                            for (; i < _clientInfoList.Count; i++)
+                                            {
+                                                if (_clientInfoList[i].ClientEP.Equals(nm!.SenderEP))
+                                                    _clientInfoList[i].lastTimestamp = DateTime.Now.Ticks;
+                                            }
+                                            // Client is new and not added to the list
+                                            if (i >= _clientInfoList.Count)
+                                            {
+                                                _clientInfoList.Add(new ClientInfo()
+                                                {
+                                                    ClientEP = nm!.SenderEP!,
+                                                    lastTimestamp = DateTime.Now.Ticks
+                                                });
+                                            }
+
                                             break;
                                         }
 
@@ -322,23 +350,6 @@ namespace HideNSeek
 
                                         _gameState = GameState.LOBBY_JOINED;
                                         _currPingTime = 0;
-
-                                        //TODO: Once Ack is received from the client, it is confirmed that the client exists, so add to the list
-                                        int i = 0;
-                                        for (; i < _clientInfoList.Count; i++)
-                                        {
-                                            if (_clientInfoList[i].ClientEP.Equals(nm!.SenderEP))
-                                                _clientInfoList[i].lastTimestamp = DateTime.Now.Ticks;
-                                        }
-                                        // Client is new and not added to the list
-                                        if (i >= _clientInfoList.Count)
-                                        {
-                                            _clientInfoList.Add(new ClientInfo()
-                                            {
-                                                ClientEP = nm!.SenderEP!,
-                                                lastTimestamp = DateTime.Now.Ticks
-                                            });
-                                        }
 
                                         break;
                                     }
@@ -451,6 +462,9 @@ namespace HideNSeek
                                     nm!.PacketData!.Payload = null;
                                     nm!.PacketData!.TimeStamp = DateTime.Now.Ticks;
                                     _gameState = GameState.STARTED;
+#if DEBUG_HANDLE_MESSAGE_PRINT
+                                        GD.Print($"Received START_GAME | {nm!.PacketData!.TimeStamp}\n");
+#endif
 
                                     _outgoingNMQueue.Enqueue(nm);
 
