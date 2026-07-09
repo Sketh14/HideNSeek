@@ -31,11 +31,6 @@ GameSessionAutoload="*uid://elphm8sgp2jo"
 
 settings/addon_root_folder="res://Plugins/debug_draw_3d"
 
-[display]
-
-window/size/viewport_width=854
-window/size/viewport_height=480
-
 [dotnet]
 
 project/assembly_name="HideNSeek"

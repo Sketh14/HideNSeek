@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://dw63tbfw61u6l"]
+[gd_scene format=3 uid="uid://dw63tbfw61u6l"]
 
 [ext_resource type="Texture2D" uid="uid://cguu0m3w7r7wt" path="res://Sprites/Environment_Tilemap.png" id="3_chpk7"]
 [ext_resource type="PackedScene" uid="uid://gube006h24ke" path="res://Scenes/Environment_1.tscn" id="4_mn51k"]
@@ -8,39 +8,39 @@
 radius = 9.0
 height = 50.0
 
-[node name="MainGameplay" type="Node2D"]
+[node name="MainGameplay2" type="Node2D" unique_id=1425933375]
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1954481979]
 anchor_mode = 0
 
-[node name="Environment_1" parent="." instance=ExtResource("4_mn51k")]
+[node name="Environment_1" parent="." unique_id=1119875501 instance=ExtResource("4_mn51k")]
 position = Vector2(355, 230)
 
-[node name="SpawnPoints" type="Node" parent="."]
+[node name="SpawnPoints" type="Node" parent="." unique_id=1837756209]
 
-[node name="SpawnPoint_0" type="Node2D" parent="SpawnPoints"]
+[node name="SpawnPoint_0" type="Node2D" parent="SpawnPoints" unique_id=1978332778]
 position = Vector2(113, 210)
 
-[node name="SpawnPoint_1" type="Node2D" parent="SpawnPoints"]
+[node name="SpawnPoint_1" type="Node2D" parent="SpawnPoints" unique_id=480968222]
 position = Vector2(588, 208)
 
-[node name="PlayerList" type="Node" parent="."]
+[node name="PlayerList" type="Node" parent="." unique_id=246644974]
 
-[node name="MainGameplayManager" type="Node" parent="." node_paths=PackedStringArray("_spawnPoints", "_playerHolder")]
+[node name="MainGameplayManager" type="Node" parent="." unique_id=371815317 node_paths=PackedStringArray("_spawnPoints", "_playerHolder")]
 script = ExtResource("5_54bfu")
 _spawnPoints = [NodePath("../SpawnPoints/SpawnPoint_0"), NodePath("../SpawnPoints/SpawnPoint_1")]
 _playerHolder = NodePath("../PlayerList")
 metadata/_custom_type_script = "uid://cwxe8tbfgoo6u"
 
-[node name="Test" type="Node" parent="."]
+[node name="Test" type="Node" parent="." unique_id=1289987682]
 
-[node name="TestDetectionArea2D" type="Area2D" parent="Test"]
+[node name="TestDetectionArea2D" type="Area2D" parent="Test" unique_id=1324799903]
 position = Vector2(308, 211)
 
-[node name="TestDetection_CS2D2" type="CollisionShape2D" parent="Test/TestDetectionArea2D"]
+[node name="TestDetection_CS2D2" type="CollisionShape2D" parent="Test/TestDetectionArea2D" unique_id=1486209487]
 shape = SubResource("CapsuleShape2D_mn51k")
 
-[node name="TestDetection_Sprite2D" type="Sprite2D" parent="Test/TestDetectionArea2D"]
+[node name="TestDetection_Sprite2D" type="Sprite2D" parent="Test/TestDetectionArea2D" unique_id=425146278]
 texture = ExtResource("3_chpk7")
 region_enabled = true
 region_rect = Rect2(237, 50, 17, 34)

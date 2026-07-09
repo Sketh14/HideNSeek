@@ -1,8 +1,11 @@
 // This will be only for the Lobby
 
 #define ENABLE_INFO_PRINT
+
 #define DEBUG_HANDLE_MESSAGE_PRINT
 // #define DEBUG_NETWORK_PRINT
+
+#define TEST_FILL_CLIENT_LIST
 
 using Godot;
 using System;
@@ -102,6 +105,13 @@ namespace HideNSeek
             _joinBt.Pressed += () => InitializeManager(hostLobby: false);
 
             _startBt.Pressed += StartGame;
+
+#if TEST_FILL_CLIENT_LIST
+            _clientInfoList.Add(new ClientInfo()
+            {
+                ClientEP = new IPEndPoint(IPAddress.Loopback, 31851)
+            });
+#endif
         }
 
         private void StartGame()
