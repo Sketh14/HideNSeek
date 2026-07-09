@@ -32,6 +32,7 @@ enum MultiplayerStatus {
 }
 
 const MAIN_GAMEPLAY_SCENE_PATH = "res://Scenes/MainGameplay.tscn"
+const MAIN_GAMEPLAY_N1_SCENE_PATH = "res://Scenes/MainGameplayN1.tscn"
 const MAIN_GAMEPLAY_MANAGER_PATH = "MainGameplay/MainGameplayManager"
 
 const BULLET_PREFAB_PATH = "res://Prefab/Bullet_Prefab.tscn"

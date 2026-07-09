@@ -22,16 +22,16 @@ func StartGame():
 	var loadStatus
 	var loadProgress: Array[float]
 
-	ResourceLoader.load_threaded_request(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH)
+	ResourceLoader.load_threaded_request(UniversalConstants.MAIN_GAMEPLAY_N1_SCENE_PATH)
 	print("Loading Main Gameplay")
 
 	while (true):
 		await get_tree().create_timer(LOAD_CHECK_TIME).timeout
 
-		loadStatus = ResourceLoader.load_threaded_get_status(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH, loadProgress)
+		loadStatus = ResourceLoader.load_threaded_get_status(UniversalConstants.MAIN_GAMEPLAY_N1_SCENE_PATH, loadProgress)
 
 		if (loadStatus == ResourceLoader.THREAD_LOAD_LOADED):
-			var loadedScene = ResourceLoader.load_threaded_get(UniversalConstants.MAIN_GAMEPLAY_SCENE_PATH)
+			var loadedScene = ResourceLoader.load_threaded_get(UniversalConstants.MAIN_GAMEPLAY_N1_SCENE_PATH)
 
 			if (loadedScene != null):
 				var mainGameplayInstance = loadedScene.instantiate()
