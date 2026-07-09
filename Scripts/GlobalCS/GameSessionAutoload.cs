@@ -2,6 +2,7 @@ using Godot;
 
 using System.Collections.Generic;
 using System.Net;
+using System.Net.Sockets;
 
 namespace HideNSeek
 {
@@ -20,6 +21,7 @@ namespace HideNSeek
 	public partial class GameSessionAutoload : Node
 	{
         public List<ClientInfo> ClientInfoList;
+		public UdpClient SelfUDPClient;
 
 		public GameSessionAutoload()
 		{

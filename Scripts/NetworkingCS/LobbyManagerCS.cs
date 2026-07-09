@@ -94,6 +94,7 @@ namespace HideNSeek
             _gameState = GameState.NOT_STARTED;
 
             _currGameSession = GetNode<GameSessionAutoload>("/root/GameSessionAutoload");
+            _currGameSession.SelfUDPClient = _udpClient;
 
             _userNameLineEdit.Text = TEST_USERNAME_CLIENT1;
 
