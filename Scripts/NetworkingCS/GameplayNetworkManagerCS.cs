@@ -2,6 +2,9 @@
 
 #define SOLO_TEST
 
+#define DEBUG_SYSTEM_PKT_PRINT
+#define DEBUG_NETWORK_PRINT
+
 using Godot;
 
 using System;
@@ -101,7 +104,7 @@ namespace HideNSeek
 						int inputPort = -1;
 						int.TryParse(_testPortInputLE.Text, out inputPort);
 
-						if (inputPort == -1) return;
+						if (inputPort == -1 || inputPort == 0) return;
 
 						_clientInfoList.Add(new ClientInfo()
 						{
@@ -134,6 +137,11 @@ namespace HideNSeek
 
 			HandleMessages();
 
+			if (!_isHost)
+			{
+				SendPing(delta);
+			}
+
 			_currPingTime += delta;
 		}
 
@@ -159,7 +167,7 @@ namespace HideNSeek
 			NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
 			_outgoingNMQueue.Enqueue(nm);
 #if DEBUG_RQST_PRINT
-            Console.WriteLine($"-- Enqueue Ping | {packetData.TimeStamp} --");
+            GD.Print($"-- Enqueue Ping | {packetData.TimeStamp} --");
 #endif
 		}
 
@@ -186,7 +194,7 @@ namespace HideNSeek
 									if (nm!.PacketData!.IsAck == 1)
 									{
 #if DEBUG_SYSTEM_PKT_PRINT
-                                        Console.WriteLine($"PING Ack Received | {nm!.PacketData!.TimeStamp}\n");
+										GD.Print($"PING Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
 
 										break;
@@ -195,7 +203,7 @@ namespace HideNSeek
 									sysPac = nm!.PacketData! as SystemPacketCS;
 
 #if DEBUG_SYSTEM_PKT_PRINT
-                                    Console.WriteLine($"Received Ping | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}");
+									GD.Print($"Received Ping | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}");
 #endif
 									nm!.PacketData!.IsAck = 1;
 									nm!.PacketData!.Payload = null;
@@ -210,7 +218,7 @@ namespace HideNSeek
 									if (nm!.PacketData!.IsAck == 1)
 									{
 #if DEBUG_SYSTEM_PKT_PRINT
-                                        Console.WriteLine($"CONNECT Ack Received | {nm!.PacketData!.TimeStamp}\n");
+										GD.Print($"CONNECT Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
 										if (_isHost)
 										{
@@ -248,8 +256,8 @@ namespace HideNSeek
 									Int64 tempUserId = _currRandom.NextInt64();
 
 #if DEBUG_SYSTEM_PKT_PRINT
-                                    Console.WriteLine($"Received Connect | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}" +
-                                            $" | tempUserId: {tempUserId}");
+									GD.Print($"Received Connect | {nm!.PacketData!.TimeStamp} | Id: {sysPac?.UserID ?? 0}" +
+											$" | tempUserId: {tempUserId}");
 #endif
 
 									nm!.PacketData!.IsAck = 1;
@@ -281,7 +289,7 @@ namespace HideNSeek
 								if (nm!.PacketData!.IsAck == 1)
 								{
 #if DEBUG_ENTITY_PKT_PRINT
-                                    Console.WriteLine($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
+                                    GD.Print($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
 #endif
 									break;
 								}
@@ -289,8 +297,8 @@ namespace HideNSeek
 								entPac = nm!.PacketData! as EntityUpdatePacketCS;
 
 #if DEBUG_ENTITY_PKT_PRINT
-                                // Console.WriteLine($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
-                                Console.WriteLine($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp}");
+                                // GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
+                                GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp}");
 #endif
 								// _currKeyPressed = (ConsoleKey)BitConverter.ToInt32(nm!.PacketData!.Payload);
 
@@ -319,8 +327,8 @@ namespace HideNSeek
 						byte[] msgBuffer = udpRes.Buffer;
 
 #if DEBUG_NETWORK_PRINT
-                                // Console.WriteLine($"-- Recived PACKET | msgBuffer: {string.Join(", ", msgBuffer)} --");
-                                Console.WriteLine($"-- Recived PAKET --");
+						// GD.Print($"-- Recived PACKET | msgBuffer: {string.Join(", ", msgBuffer)} --");
+						GD.Print($"-- Recived PAKET --");
 #endif
 
 						NetworkMessageCS nm = new NetworkMessageCS();
@@ -361,7 +369,7 @@ namespace HideNSeek
 							_testLastSentPktTimeStamp = DateTime.Now.Ticks;
 
 #if DEBUG_NETWORK_PRINT
-                            Console.WriteLine($"-- Sent Message | {sendNm!.PacketData!.TimeStamp} --");
+							GD.Print($"-- Sent Message | {sendNm!.PacketData!.TimeStamp} --");
 #endif
 						}
 					}
@@ -372,7 +380,7 @@ namespace HideNSeek
 			catch (ObjectDisposedException) { }
 			catch (Exception ex)
 			{
-				Console.WriteLine($"Exception | HandleNetwork | ex: {ex.Message}");
+				GD.Print($"Exception | HandleNetwork | ex: {ex.Message}");
 			}
 		}
 	}
