@@ -33,10 +33,10 @@ namespace HideNSeek
                     dataIndex += UINT32_SIZE;
 
                     InputVec2 = new Vector2();
-                    InputVec2.X = (UInt32)BitConverter.ToSingle(data, dataIndex);
+                    InputVec2.X = BitConverter.ToSingle(data, dataIndex);
                     dataIndex += UINT32_SIZE;
 
-                    InputVec2.Y = (UInt32)BitConverter.ToSingle(data, dataIndex);
+                    InputVec2.Y = BitConverter.ToSingle(data, dataIndex);
 
                     break;
             }

@@ -14,6 +14,7 @@ namespace HideNSeek
         [Export]
         public Vector2 MoveVec, LookVec;
 
+        [Export]
         private bool _disableInput, _disableLookInput;
         private bool _playerWalkingThreshold;
 
@@ -58,7 +59,7 @@ namespace HideNSeek
         public override void _Ready()
         {
             // _disableInput = true;
-            _disableLookInput = true;
+            // _disableLookInput = true;
         }
 
         public override void _Input(InputEvent @event)
@@ -119,6 +120,7 @@ namespace HideNSeek
 #if USE_JOYSTICK
             HandleJoyStickInput(@event);
 #else
+
             HandleKeyBoardInput(@event);
 #endif
 
@@ -167,14 +169,18 @@ namespace HideNSeek
         //  ------------------------------- KEYBOARD CONTROLS ------------------------------- 
         private void HandleKeyBoardInput(InputEvent inputEvent)
         {
+            bool actionTaken = false;
+
             //  _walkDirection = Vector3.ZERO
             if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.FORWARD]))
             {
+                actionTaken = true;
                 _inputState |= (int)InputState.FORWARD;
                 MoveVec.Y = -1.0f;
             }
             else if (inputEvent.IsActionReleased(INPUT_EVENT[(int)InputEventEnum.FORWARD]))
             {
+                actionTaken = true;
                 _inputState &= ~(int)InputState.FORWARD;
                 if ((_inputState & (int)InputState.BACK) != 0) MoveVec.Y = 1.0f; //Dont like this;
                 else MoveVec.Y = 0;
@@ -182,11 +188,13 @@ namespace HideNSeek
 
             else if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.BACK]))
             {
+                actionTaken = true;
                 _inputState |= (int)InputState.BACK;
                 MoveVec.Y = 1.0f;
             }
             else if (inputEvent.IsActionReleased(INPUT_EVENT[(int)InputEventEnum.BACK]))
             {
+                actionTaken = true;
                 _inputState &= ~(int)InputState.BACK;
                 if ((_inputState & (int)InputState.FORWARD) != 0) MoveVec.Y = -1.0f; //Dont like this;
                 else MoveVec.Y = 0;
@@ -194,11 +202,13 @@ namespace HideNSeek
 
             if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.LEFT]))
             {
+                actionTaken = true;
                 _inputState |= (int)InputState.LEFT;
                 MoveVec.X = -1.0f;
             }
             else if (inputEvent.IsActionReleased(INPUT_EVENT[(int)InputEventEnum.LEFT]))
             {
+                actionTaken = true;
                 _inputState &= ~(int)InputState.LEFT;
                 if ((_inputState & (int)InputState.RIGHT) > 0) MoveVec.X = 1.0f; //Dont like this;
                 else MoveVec.X = 0;
@@ -206,11 +216,13 @@ namespace HideNSeek
 
             else if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.RIGHT]))
             {
+                actionTaken = true;
                 _inputState |= (int)InputState.RIGHT;
                 MoveVec.X = 1.0f;
             }
             else if (inputEvent.IsActionReleased(INPUT_EVENT[(int)InputEventEnum.RIGHT]))
             {
+                actionTaken = true;
                 _inputState &= ~(int)InputState.RIGHT;
                 if ((_inputState & (int)InputState.LEFT) > 0) MoveVec.X = -1.0f; // Dont like this;
                 else MoveVec.X = 0;
@@ -219,12 +231,18 @@ namespace HideNSeek
             const int MOVEMENT_FLAGS_TO_CHECK = (int)InputState.FORWARD | (int)InputState.BACK
                     | (int)InputState.LEFT | (int)InputState.RIGHT;
 
-            if ((_inputState & MOVEMENT_FLAGS_TO_CHECK) == 0)
-                _inputState &= ~(int)InputState.MOVING;
-            else
+            if (actionTaken)
             {
-                _inputState |= (int)InputState.MOVING;
-                GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+                if ((_inputState & MOVEMENT_FLAGS_TO_CHECK) == 0)
+                {
+                    _inputState &= ~(int)InputState.MOVING;
+                    GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+                }
+                else
+                {
+                    _inputState |= (int)InputState.MOVING;
+                    GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+                }
             }
 
             if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.SHOOT]))

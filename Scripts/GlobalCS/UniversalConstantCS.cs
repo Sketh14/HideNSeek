@@ -60,6 +60,6 @@ namespace HideNSeek
         public const string TEST_USERNAME_CLIENT1 = "Client1", TEST_USERNAME_CLIENT2 = "Client2";
 
         public const int GAME_LOOP_INTERVAL = 300;
-        public const double PING_INTERVAL = 2, INIT_CONN_INTERVAL = 0.2;
+        public const double PING_INTERVAL = 8, INIT_CONN_INTERVAL = 0.2;            // OG_PING_INTERVAL = 2
     }
 }

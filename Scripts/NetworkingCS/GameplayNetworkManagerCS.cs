@@ -4,6 +4,7 @@
 
 #define DEBUG_SYSTEM_PKT_PRINT
 #define DEBUG_NETWORK_PRINT
+#define DEBUG_ENTITY_PKT_PRINT
 
 using Godot;
 
@@ -93,7 +94,7 @@ namespace HideNSeek
 #endif
 			_clientInfoList = _currGameSession.ClientInfoList;
 
-			_testSelfPortLabel.Text = "SLEF PORT: " + (_udpClient.Client.LocalEndPoint as IPEndPoint).Port.ToString();
+			_testSelfPortLabel.Text = "SELF PORT: " + (_udpClient.Client.LocalEndPoint as IPEndPoint).Port.ToString();
 			GD.Print($"Self Endpoint: {_udpClient.Client.LocalEndPoint} | Client Info list length: {_clientInfoList.Count}");
 		}
 
@@ -194,6 +195,7 @@ namespace HideNSeek
 
 		private void HandleInputCalls(InputEventEnum inputEvent, Vector2 inputVec2)
 		{
+			GD.Print($"-- HandleInputCalls | inputEvent: {inputEvent} | inputVec2: {inputVec2} --");
 			switch (inputEvent)
 			{
 				case InputEventEnum.MOVEMENT:
@@ -331,13 +333,13 @@ namespace HideNSeek
 						{
 							case SubPacketType.INPUT:
 
-								if (nm!.PacketData!.IsAck == 1)
-								{
-#if DEBUG_ENTITY_PKT_PRINT
-                                    GD.Print($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
-#endif
-									break;
-								}
+								// if (nm!.PacketData!.IsAck == 1)
+								// {
+								// #if DEBUG_ENTITY_PKT_PRINT
+								// GD.Print($"INPUT_KEY Ack Received | {nm!.PacketData!.TimeStamp}\n");
+								// #endif
+								// break;
+								// }
 
 								entPac = nm!.PacketData! as EntityUpdatePacketCS;
 
@@ -347,12 +349,11 @@ namespace HideNSeek
 #endif
 								// _currKeyPressed = (ConsoleKey)BitConverter.ToInt32(nm!.PacketData!.Payload);
 
-								nm!.PacketData!.IsAck = 1;
-								nm!.PacketData!.Payload = null;
-								nm!.PacketData!.TimeStamp = DateTime.Now.Ticks;
+								// nm!.PacketData!.IsAck = 1;
+								// nm!.PacketData!.Payload = null;
+								// nm!.PacketData!.TimeStamp = DateTime.Now.Ticks;
 
-
-								_outgoingNMQueue.Enqueue(nm);
+								// _outgoingNMQueue.Enqueue(nm);
 								break;
 						}
 						break;
@@ -373,7 +374,7 @@ namespace HideNSeek
 
 #if DEBUG_NETWORK_PRINT
 						// GD.Print($"-- Recived PACKET | msgBuffer: {string.Join(", ", msgBuffer)} --");
-						GD.Print($"-- Recived PAKET --");
+						GD.Print($"-- Recived PACKET --");
 #endif
 
 						NetworkMessageCS nm = new NetworkMessageCS();

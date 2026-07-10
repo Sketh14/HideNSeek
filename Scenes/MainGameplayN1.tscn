@@ -65,6 +65,7 @@ _testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPo
 
 [node name="InputManagerCS" type="Node" parent="." unique_id=1427674295]
 script = ExtResource("4_mmlh2")
+_disableLookInput = true
 
 [node name="MainGameplayCanvas" type="CanvasLayer" parent="." unique_id=306911697]
 
