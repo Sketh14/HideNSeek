@@ -1,5 +1,3 @@
-#define DISABLE_LOOK_INPUT
-
 #define POINTER_DEBUG_ENABLED
 
 // #define USE_JOYSTICK
@@ -11,6 +9,7 @@ namespace HideNSeek
 {
     public partial class InputManagerCS : Node
     {
+        [Export]
         public Vector2 MoveVec, LookVec;
 
         private bool _disableInput, _disableLookInput;
@@ -55,7 +54,7 @@ namespace HideNSeek
 
         public override void _Ready()
         {
-
+            _disableInput = false;
         }
 
         public override void _Input(InputEvent @event)
@@ -123,10 +122,10 @@ namespace HideNSeek
 
         public override void _UnhandledInput(InputEvent @event)
         {
-            if(!_disableLookInput && @event is InputEventMouseMotion mouseMotion)
+            if (!_disableLookInput && @event is InputEventMouseMotion mouseMotion)
             {
                 LookVec = mouseMotion.Relative;
-                GD.Print($"Look Direction: {LookVec}");
+                // GD.Print($"Look Direction: {LookVec}");
             }
         }
 
