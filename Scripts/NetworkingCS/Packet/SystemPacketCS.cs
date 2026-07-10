@@ -11,9 +11,9 @@ namespace HideNSeek
         //   '--------'     '----'        '----'          '-'  '-----'
         //    TimeStamp | Packet-Type | Sub-Packet-Type | Ack |  Data
 
-        public string? UserName;
+        public string UserName;
         public Int64 UserID;
-        public byte[]? UserIP;
+        public byte[] UserIP;
         public UInt32 UserPort;
 
         // This will be used for response |
@@ -81,7 +81,7 @@ namespace HideNSeek
         // This will be for request | Only fill Payload value
         // Sender: userName, userID
         // Receiver: userID, userName
-        public SystemPacketCS(SubPacketType subType, byte isAck, string? userName = null, Int64 userID = 0, byte[]? userEp = null, UInt32 userPort = 0) : base(PacketType.SYSTEM, subType, isAck)
+        public SystemPacketCS(SubPacketType subType, byte isAck, string userName = null, Int64 userID = 0, byte[] userEp = null, UInt32 userPort = 0) : base(PacketType.SYSTEM, subType, isAck)
         {
             if (isAck == 1 && (subType != SubPacketType.CONNECT || subType != SubPacketType.LOBBY_CHECK)) return;
 

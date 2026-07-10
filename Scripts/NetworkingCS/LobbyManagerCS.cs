@@ -136,6 +136,7 @@ namespace HideNSeek
             GD.Print("-- InitializeManager requested --");
 
             _isHost = hostLobby;
+            _currGameSession.IsHost = hostLobby;
             _running = true;
             _userName = _userNameLineEdit.Text;
             GD.Print($"User Name: {_userName}");

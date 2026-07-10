@@ -22,6 +22,7 @@ namespace HideNSeek
 	{
         public List<ClientInfo> ClientInfoList;
 		public UdpClient SelfUDPClient;
+		public bool IsHost;
 
 		public GameSessionAutoload()
 		{
