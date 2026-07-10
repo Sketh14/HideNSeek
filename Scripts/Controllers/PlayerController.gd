@@ -1,3 +1,5 @@
+@warning_ignore_start("UNUSED_PRIVATE_CLASS_VARIABLE")
+
 class_name PlayerController
 extends RigidBody2D
 

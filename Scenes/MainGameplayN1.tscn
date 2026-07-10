@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://gube006h24ke" path="res://Scenes/Environment_1.tscn" id="1_xyjsn"]
 [ext_resource type="Texture2D" uid="uid://cguu0m3w7r7wt" path="res://Sprites/Environment_Tilemap.png" id="3_flr0t"]
 [ext_resource type="Script" uid="uid://bpl58qk7jt0re" path="res://Scripts/NetworkingCS/GameplayNetworkManagerCS.cs" id="3_xyjsn"]
+[ext_resource type="Script" uid="uid://bjmf4b3i8xng2" path="res://Scripts/Managers/CS/InputManagerCS.cs" id="4_mmlh2"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mn51k"]
 radius = 9.0
@@ -61,6 +62,9 @@ _testClosePortPanelBt = NodePath("../MainGameplayCanvas/TestPortInputControl/Tes
 _testIsHostCheBox = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestIsHostCheckBox")
 _testPortPanel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel")
 _testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestSelfPortLabel")
+
+[node name="InputManagerCS" type="Node" parent="." unique_id=1427674295]
+script = ExtResource("4_mmlh2")
 
 [node name="MainGameplayCanvas" type="CanvasLayer" parent="." unique_id=306911697]
 

@@ -37,7 +37,15 @@ namespace HideNSeek
 
             // GAME
             START_GAME = (1 << 12),
+            INPUT = (1 << 14),
+
             TEST = (1 << 30)
+        }
+
+        public enum EntityUpdateType : UInt32
+        {
+            MOVEMENT = (1 << 0),
+            ROTATION = (1 << 1)
         }
 
         public const double LOBBY_CREATION_RQST_INTERVAL = 2, LOBBY_CHECK_INTERVAL = 3, LOBBY_PING_INTERVAL = 1;

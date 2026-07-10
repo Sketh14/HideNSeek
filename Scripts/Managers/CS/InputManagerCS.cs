@@ -5,6 +5,8 @@
 using System;
 using Godot;
 
+using static HideNSeek.UniversalConstantCS;
+
 namespace HideNSeek
 {
     public partial class InputManagerCS : Node
@@ -17,7 +19,7 @@ namespace HideNSeek
 
         private int _inputState;
 
-        //      ACTIONS
+        //      SIGNALS
         [Signal] private delegate void OnInputActionEventHandler(int inputState);
 
         //      REFERENCE SCIPTS
@@ -35,11 +37,12 @@ namespace HideNSeek
             "Sprint", "Interact", "Shoot", "Pause", "TogglePointerDebug"
         };
 
-        internal enum InputEventEnum
+        public enum InputEventEnum
         {
             FORWARD = 0, BACK = 1, LEFT = 2, RIGHT = 3,
             SPRINT = 4, INTERACT = 5, SHOOT = 6, PAUSE = 7, TOGGLE_POINTER_DEBUG = 8,
             SPRINT_PRESSED, SPRINT_RELEASED, INTERACT_PRESSED, INTERACT_RELEASED, INTERACT_FOCUSED, INTERACT_UNFOCUSED,
+            MOVEMENT, ROTATION,
             NONE
         }
 
@@ -54,7 +57,8 @@ namespace HideNSeek
 
         public override void _Ready()
         {
-            _disableInput = false;
+            // _disableInput = true;
+            _disableLookInput = true;
         }
 
         public override void _Input(InputEvent @event)
@@ -125,6 +129,7 @@ namespace HideNSeek
             if (!_disableLookInput && @event is InputEventMouseMotion mouseMotion)
             {
                 LookVec = mouseMotion.Relative;
+                GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.ROTATION, MoveVec);
                 // GD.Print($"Look Direction: {LookVec}");
             }
         }
@@ -217,7 +222,10 @@ namespace HideNSeek
             if ((_inputState & MOVEMENT_FLAGS_TO_CHECK) == 0)
                 _inputState &= ~(int)InputState.MOVING;
             else
+            {
                 _inputState |= (int)InputState.MOVING;
+                GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+            }
 
             if (inputEvent.IsActionPressed(INPUT_EVENT[(int)InputEventEnum.SHOOT]))
             {

@@ -16,6 +16,8 @@ using System.Net.Sockets;
 
 using System.Threading;
 using System.Threading.Tasks;
+
+using InputEventEnum = HideNSeek.InputManagerCS.InputEventEnum;
 using static HideNSeek.UniversalConstantCS;
 
 namespace HideNSeek
@@ -54,6 +56,7 @@ namespace HideNSeek
 		~GameplayNetworkManagerCS()
 		{
 			Shutdown();
+			GameEventsCS.OnInputMovementCS -= HandleInputCalls;
 		}
 
 		GameplayNetworkManagerCS()
@@ -66,6 +69,7 @@ namespace HideNSeek
 
 			_currRandom = new Random();
 
+			GameEventsCS.OnInputMovementCS += HandleInputCalls;
 		}
 
 		public override void _Ready()
@@ -188,6 +192,32 @@ namespace HideNSeek
 
 		#endregion Packets
 
+		private void HandleInputCalls(InputEventEnum inputEvent, Vector2 inputVec2)
+		{
+			switch (inputEvent)
+			{
+				case InputEventEnum.MOVEMENT:
+					{
+						UInt32 packets = (UInt32)EntityUpdateType.MOVEMENT;
+						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
+
+						NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
+						_outgoingNMQueue.Enqueue(nm);
+					}
+					break;
+
+				case InputEventEnum.ROTATION:
+					{
+						UInt32 packets = (UInt32)EntityUpdateType.ROTATION;
+						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
+
+						NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
+						_outgoingNMQueue.Enqueue(nm);
+					}
+					break;
+			}
+		}
+
 		private void HandleMessages()
 		{
 			NetworkMessageCS nm;
@@ -299,7 +329,7 @@ namespace HideNSeek
 
 						switch (nm!.PacketData!.SubPacketType)
 						{
-							case SubPacketType.INPUT_KEY:
+							case SubPacketType.INPUT:
 
 								if (nm!.PacketData!.IsAck == 1)
 								{
@@ -312,8 +342,8 @@ namespace HideNSeek
 								entPac = nm!.PacketData! as EntityUpdatePacketCS;
 
 #if DEBUG_ENTITY_PKT_PRINT
-                                // GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
-                                GD.Print($"Received INPUT_KEY | {nm!.PacketData!.TimeStamp}");
+                                // GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
+                                GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Vec2: {entPac.InputVec2}");
 #endif
 								// _currKeyPressed = (ConsoleKey)BitConverter.ToInt32(nm!.PacketData!.Payload);
 
