@@ -27,8 +27,9 @@ namespace HideNSeek
 		[Export] private Button _testAddPortBt, _testInitializeBt, _testOpenPortPanelNt, _testClosePortPanelBt;
 		[Export] private CheckBox _testIsHostCheBox;
 		[Export] private Control _testPortPanel;
+		[Export] private Label _testSelfPortLabel;
 
-		internal enum TestPortInput { OPEN_PANEL, CLOSE_PANEL, ADD_PORT, INTIALIZE }
+		internal enum TestPortInput { OPEN_PANEL, CLOSE_PANEL, ADD_PORT, INTIALIZE, HOST_SELECT }
 #endif
 
 		private bool _running, _isHost, _clientAwaiting;
@@ -78,6 +79,8 @@ namespace HideNSeek
 			_testClosePortPanelBt.Pressed += () => TestHandlePortInput(TestPortInput.CLOSE_PANEL);
 			_testAddPortBt.Pressed += () => TestHandlePortInput(TestPortInput.ADD_PORT);
 			_testInitializeBt.Pressed += () => TestHandlePortInput(TestPortInput.INTIALIZE);
+
+			_testIsHostCheBox.ButtonDown += () => TestHandlePortInput(TestPortInput.HOST_SELECT);
 #else
             _udpClient = _currGameSession.SelfUDPClient!;
 			_isHost = _currGameSession.IsHost;
@@ -86,6 +89,7 @@ namespace HideNSeek
 #endif
 			_clientInfoList = _currGameSession.ClientInfoList;
 
+			_testSelfPortLabel.Text = "SLEF PORT: " + (_udpClient.Client.LocalEndPoint as IPEndPoint).Port.ToString();
 			GD.Print($"Self Endpoint: {_udpClient.Client.LocalEndPoint} | Client Info list length: {_clientInfoList.Count}");
 		}
 
@@ -106,10 +110,15 @@ namespace HideNSeek
 
 						if (inputPort == -1 || inputPort == 0) return;
 
-						_clientInfoList.Add(new ClientInfo()
+						if (!_isHost)
+							_remoteEP.Port = inputPort;
+						else
 						{
-							ClientEP = new IPEndPoint(IPAddress.Loopback, inputPort)
-						});
+							_clientInfoList.Add(new ClientInfo()
+							{
+								ClientEP = new IPEndPoint(IPAddress.Loopback, inputPort)
+							});
+						}
 					}
 					break;
 
@@ -119,6 +128,12 @@ namespace HideNSeek
 
 				case TestPortInput.OPEN_PANEL:
 					_testPortPanel.Visible = true;
+					break;
+
+				case TestPortInput.HOST_SELECT:
+					_isHost = !_isHost;
+					GD.Print($"Setting _isHost: {_isHost}");
+
 					break;
 			}
 		}

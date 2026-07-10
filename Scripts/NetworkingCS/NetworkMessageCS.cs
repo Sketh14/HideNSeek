@@ -5,8 +5,8 @@ namespace HideNSeek
 {
     public class NetworkMessageCS
     {
-        public IPEndPoint? SenderEP;
-        public HNSPacketCS? PacketData;
+        public IPEndPoint SenderEP;
+        public HNSPacketCS PacketData;
         public DateTime PacketTime;
 
         public NetworkMessageCS() { }

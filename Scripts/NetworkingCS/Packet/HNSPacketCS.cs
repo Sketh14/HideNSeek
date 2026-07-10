@@ -31,7 +31,7 @@ namespace HideNSeek
         public SubPacketType SubPacketType;
         public Int64 TimeStamp;
         public byte IsAck;
-        public byte[]? Payload { get; set; }
+        public byte[] Payload { get; set; }
 
         public HNSPacketCS(PacketType type = PacketType.SYSTEM, SubPacketType subType = SubPacketType.PING, byte isAck = 0)
         {

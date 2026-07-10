@@ -51,7 +51,7 @@ region_rect = Rect2(237, 50, 17, 34)
 
 [node name="PlayerList" type="Node" parent="." unique_id=69239672]
 
-[node name="GameplayNetworkManagerCS" type="Node" parent="." unique_id=540670695 node_paths=PackedStringArray("_testPortInputLE", "_testAddPortBt", "_testInitializeBt", "_testOpenPortPanelNt", "_testClosePortPanelBt", "_testIsHostCheBox", "_testPortPanel")]
+[node name="GameplayNetworkManagerCS" type="Node" parent="." unique_id=540670695 node_paths=PackedStringArray("_testPortInputLE", "_testAddPortBt", "_testInitializeBt", "_testOpenPortPanelNt", "_testClosePortPanelBt", "_testIsHostCheBox", "_testPortPanel", "_testSelfPortLabel")]
 script = ExtResource("3_xyjsn")
 _testPortInputLE = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestPortInputLineEdit")
 _testAddPortBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestAddPortBt")
@@ -60,6 +60,7 @@ _testOpenPortPanelNt = NodePath("../MainGameplayCanvas/TestPortInputControl/Test
 _testClosePortPanelBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestClosePanelBt")
 _testIsHostCheBox = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestIsHostCheckBox")
 _testPortPanel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel")
+_testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestSelfPortLabel")
 
 [node name="MainGameplayCanvas" type="CanvasLayer" parent="." unique_id=306911697]
 
@@ -83,6 +84,7 @@ offset_bottom = 45.0
 text = "OPEN TEST PANEL"
 
 [node name="TestPortContextPanel" type="Panel" parent="MainGameplayCanvas/TestPortInputControl" unique_id=1565746341]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -98,7 +100,7 @@ grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 0.5)
 theme_override_styles/panel = SubResource("StyleBoxFlat_xyjsn")
 
-[node name="TestEnterPortLabel2" type="Label" parent="MainGameplayCanvas/TestPortInputControl/TestPortContextPanel" unique_id=1403629872]
+[node name="TestEnterPortLabel" type="Label" parent="MainGameplayCanvas/TestPortInputControl/TestPortContextPanel" unique_id=1403629872]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -115,6 +117,23 @@ pivot_offset_ratio = Vector2(0.5, 0)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "ENTER PORT"
 
+[node name="TestSelfPortLabel" type="Label" parent="MainGameplayCanvas/TestPortInputControl/TestPortContextPanel" unique_id=1649613272]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -84.0
+offset_top = -74.0
+offset_right = 82.0
+offset_bottom = -51.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "SELF PORT: "
+
 [node name="TestPortInputLineEdit" type="LineEdit" parent="MainGameplayCanvas/TestPortInputControl/TestPortContextPanel" unique_id=1744798709]
 layout_mode = 1
 anchors_preset = 8
@@ -123,9 +142,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -61.0
-offset_top = -69.0
+offset_top = -47.0
 offset_right = 61.0
-offset_bottom = -38.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 0)
@@ -140,9 +159,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -57.0
-offset_top = -33.0
+offset_top = -11.0
 offset_right = 57.0
-offset_bottom = -2.0
+offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "ADD PORT"
