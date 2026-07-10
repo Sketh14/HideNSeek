@@ -33,7 +33,7 @@ const GUI_INPUT = "gui_input"
 const HANDLE_INPUT = "HandleInput"
 const HANDLE_OTHER_INPUT = "HandleOtherInput"
 
-const INPUT_EVENT: Array[String] = ["Forward", "Back", "Left", "Right", "Sprint", "Interact", "Shoot", "Pause", "TogglePointerDebug"]
+const INPUT_EVENT: Array[StringName] = [&"Forward", &"Back", &"Left", &"Right", &"Sprint", &"Interact", &"Shoot", &"Pause", &"TogglePointerDebug"]
 enum InputEventEnum {
 	FORWARD = 0, BACK = 1, LEFT = 2, RIGHT = 3, SPRINT = 4, INTERACT = 5, SHOOT = 6, PAUSE = 7, TOGGLE_POINTER_DEBUG = 8,
 	SPRINT_PRESSED, SPRINT_RELEASED, INTERACT_PRESSED, INTERACT_RELEASED, INTERACT_FOCUSED, INTERACT_UNFOCUSED,
