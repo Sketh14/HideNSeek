@@ -24,6 +24,7 @@ var _bulletPrefab: Resource
 
 #               REFERENCES
 var _inputManager: Node # InputManagerCS
+var _gameplayNetManager: Node # GameplayNetworkManager
 
 #               MULTI_PLAYER
 var PInfo: UniversalConstants.PlayerInfo
@@ -43,8 +44,16 @@ const AREA_ENTERED: String = "area_entered"
 const BODY_ENTERED: String = "body_entered"
 
 func _ready():
-	# _inputManager = get_node(UniversalConstants.INPUT_MANAGER_CS_PATH)			# OG
+	# -------------------------	ACTUAL -------------------------
+	"""
+	_inputManager = get_node(UniversalConstants.INPUT_MANAGER_CS_PATH)
+	_gameplayNetManager = get_node(UniversalConstants.GAMEPLAY_NET_MANAGER_CS_PATH)
+	_gameplayNetManager.OnInputPacketRec.connect(HandleInputCalls)
+	# """
+	# -------------------------	TEST -------------------------
+	# """
 	TestPlayerControls() # TEST INPUT
+	# """
 
 	print("PlayerController | Ready Called | Name: ", name)
 	_bulletPrefab = load(UniversalConstants.BULLET_PREFAB_PATH)
@@ -88,7 +97,6 @@ func _process(_delta):
 
 	# _gunHolder.look_at(get_viewport().get_mouse_position())
 	_gunHolder.look_at(_inputManager.LookVec)
-	_syncRot = _gunHolder.rotation
 
 	"""
 	if ((_playerInputState & UniversalConstants.PlayerInputState.SHOOT) != 0):
@@ -107,7 +115,10 @@ func _physics_process(_delta: float) -> void:
 
 	# linear_velocity = _moveSpeed * _walkDirection * MOVE_SPEED_MULT
 	linear_velocity = _moveSpeed * _inputManager.MoveVec * MOVE_SPEED_MULT
-	_syncPos = transform.origin
+
+func HandleInputCalls(inputVal: Vector2):
+	_syncPos = inputVal
+	# _syncRot = _gunHolder.rotation
 
 # TEST
 @rpc("any_peer", "call_local")

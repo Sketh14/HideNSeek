@@ -4,10 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cguu0m3w7r7wt" path="res://Sprites/Environment_Tilemap.png" id="3_flr0t"]
 [ext_resource type="Script" uid="uid://bpl58qk7jt0re" path="res://Scripts/NetworkingCS/GameplayNetworkManagerCS.cs" id="3_xyjsn"]
 [ext_resource type="Script" uid="uid://bjmf4b3i8xng2" path="res://Scripts/Managers/CS/InputManagerCS.cs" id="4_mmlh2"]
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mn51k"]
-radius = 9.0
-height = 50.0
+[ext_resource type="Script" uid="uid://cwxe8tbfgoo6u" path="res://Scripts/Managers/MainGameplayManager.gd" id="5_flr0t"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xyjsn"]
 content_margin_left = 0.0
@@ -21,51 +18,11 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mn51k"]
+radius = 9.0
+height = 50.0
+
 [node name="MainGameplay" type="Node2D" unique_id=294535561]
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1479319198]
-anchor_mode = 0
-
-[node name="Environment_1" parent="." unique_id=210893506 instance=ExtResource("1_xyjsn")]
-position = Vector2(355, 230)
-
-[node name="SpawnPoints" type="Node" parent="." unique_id=2086114806]
-
-[node name="SpawnPoint_0" type="Node2D" parent="SpawnPoints" unique_id=554057292]
-position = Vector2(113, 210)
-
-[node name="SpawnPoint_1" type="Node2D" parent="SpawnPoints" unique_id=386539128]
-position = Vector2(588, 208)
-
-[node name="TestEnvironment" type="Node" parent="." unique_id=1261663461]
-
-[node name="TestDetectionArea2D" type="Area2D" parent="TestEnvironment" unique_id=910975273]
-position = Vector2(308, 211)
-
-[node name="TestDetection_CS2D2" type="CollisionShape2D" parent="TestEnvironment/TestDetectionArea2D" unique_id=1131784901]
-shape = SubResource("CapsuleShape2D_mn51k")
-
-[node name="TestDetection_Sprite2D" type="Sprite2D" parent="TestEnvironment/TestDetectionArea2D" unique_id=901361306]
-texture = ExtResource("3_flr0t")
-region_enabled = true
-region_rect = Rect2(237, 50, 17, 34)
-
-[node name="PlayerList" type="Node" parent="." unique_id=69239672]
-
-[node name="GameplayNetworkManagerCS" type="Node" parent="." unique_id=540670695 node_paths=PackedStringArray("_testPortInputLE", "_testAddPortBt", "_testInitializeBt", "_testOpenPortPanelNt", "_testClosePortPanelBt", "_testIsHostCheBox", "_testPortPanel", "_testSelfPortLabel")]
-script = ExtResource("3_xyjsn")
-_testPortInputLE = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestPortInputLineEdit")
-_testAddPortBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestAddPortBt")
-_testInitializeBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestInitializeBt")
-_testOpenPortPanelNt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestOpenPanelBt")
-_testClosePortPanelBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestClosePanelBt")
-_testIsHostCheBox = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestIsHostCheckBox")
-_testPortPanel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel")
-_testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestSelfPortLabel")
-
-[node name="InputManagerCS" type="Node" parent="." unique_id=1535484847]
-script = ExtResource("4_mmlh2")
-_disableLookInput = true
 
 [node name="MainGameplayCanvas" type="CanvasLayer" parent="." unique_id=306911697]
 
@@ -228,3 +185,51 @@ offset_bottom = 89.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "INITIALIZE"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1479319198]
+anchor_mode = 0
+
+[node name="Environment_1" parent="." unique_id=210893506 instance=ExtResource("1_xyjsn")]
+position = Vector2(355, 230)
+
+[node name="SpawnPoints" type="Node" parent="." unique_id=2086114806]
+
+[node name="SpawnPoint_0" type="Node2D" parent="SpawnPoints" unique_id=554057292]
+position = Vector2(113, 210)
+
+[node name="SpawnPoint_1" type="Node2D" parent="SpawnPoints" unique_id=386539128]
+position = Vector2(588, 208)
+
+[node name="TestEnvironment" type="Node" parent="." unique_id=1261663461]
+
+[node name="TestDetectionArea2D" type="Area2D" parent="TestEnvironment" unique_id=910975273]
+position = Vector2(308, 211)
+
+[node name="TestDetection_CS2D2" type="CollisionShape2D" parent="TestEnvironment/TestDetectionArea2D" unique_id=1131784901]
+shape = SubResource("CapsuleShape2D_mn51k")
+
+[node name="TestDetection_Sprite2D" type="Sprite2D" parent="TestEnvironment/TestDetectionArea2D" unique_id=901361306]
+texture = ExtResource("3_flr0t")
+region_enabled = true
+region_rect = Rect2(237, 50, 17, 34)
+
+[node name="InputManagerCS" type="Node" parent="." unique_id=1535484847]
+script = ExtResource("4_mmlh2")
+
+[node name="PlayerList" type="Node" parent="." unique_id=69239672]
+
+[node name="GameplayNetManagerCS" type="Node" parent="." unique_id=540670695 node_paths=PackedStringArray("_testPortInputLE", "_testAddPortBt", "_testInitializeBt", "_testOpenPortPanelNt", "_testClosePortPanelBt", "_testIsHostCheBox", "_testPortPanel", "_testSelfPortLabel")]
+script = ExtResource("3_xyjsn")
+_testPortInputLE = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestPortInputLineEdit")
+_testAddPortBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestAddPortBt")
+_testInitializeBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestInitializeBt")
+_testOpenPortPanelNt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestOpenPanelBt")
+_testClosePortPanelBt = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestClosePanelBt")
+_testIsHostCheBox = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestIsHostCheckBox")
+_testPortPanel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel")
+_testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestSelfPortLabel")
+
+[node name="MainGameplayManager" type="Node" parent="." unique_id=1987734065 node_paths=PackedStringArray("_spawnPoints", "_playerHolder")]
+script = ExtResource("5_flr0t")
+_spawnPoints = [NodePath("../SpawnPoints/SpawnPoint_0"), NodePath("../SpawnPoints/SpawnPoint_1")]
+_playerHolder = NodePath("../PlayerList")

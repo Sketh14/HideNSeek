@@ -8,11 +8,20 @@ extends Node
 #               PLAYER
 var _playerPrefab: Resource
 
+#               SCRIPT REFERENCES
+var _gameplayNetManager: Node
+
 const PLAYER: String = "Player_"
 
 func _ready():
-	_playerPrefab = load(UniversalConstants.PLAYER_PREFAB_PATH)
+	_playerPrefab = load(UniversalConstants.PLAYER_N1_PREFAB_PATH)
+	_gameplayNetManager = get_node(UniversalConstants.GAMEPLAY_NET_MANAGER_CS_PATH)
 
+	InstantiatePlayerN1()
+
+	MultiplayerManager.OnPlayerDisconnected.connect(RemovePlayerFromTree)
+
+func InstantiatePlayersOld():
 	var spawnIndex = 0
 	# Instantiate players
 	for player in MultiplayerManager.PlayerList:
@@ -25,8 +34,16 @@ func _ready():
 		spawnIndex += 1
 
 		# print("Instantiating Player | Name: ", currPlayer.name)
+	
+func InstantiatePlayerN1():
+	var currPlayer = _playerPrefab.instantiate() as Node2D
+	# currPlayer.name = PLAYER + str(player.Id)
+	currPlayer.name = PLAYER
+	# (currPlayer as PlayerController).PInfo = player
+	_playerHolder.add_child(currPlayer)
 
-	MultiplayerManager.OnPlayerDisconnected.connect(RemovePlayerFromTree)
+	currPlayer.transform.origin = _spawnPoints[0].transform.origin
+
 
 func RemovePlayerFromTree(childIndex: int):
 	_playerHolder.get_child(childIndex).queue_free()

@@ -51,6 +51,8 @@ namespace HideNSeek
 
 		private CancellationTokenSource _cts;
 
+		[Signal] public delegate void OnInputPacketRecEventHandler(Vector2 inputVal);
+
 		private long _testLastSentPktTimeStamp, _testLastRecPktTimeStamp;
 
 		~GameplayNetworkManagerCS()
@@ -194,7 +196,7 @@ namespace HideNSeek
 
 		private void HandleInputCalls(InputEventEnum inputEvent, Vector2 inputVec2)
 		{
-			GD.Print($"-- HandleInputCalls | inputEvent: {inputEvent} | inputVec2: {inputVec2} --");
+			// GD.Print($"-- HandleInputCalls | inputEvent: {inputEvent} | inputVec2: {inputVec2} --");
 			switch (inputEvent)
 			{
 				case InputEventEnum.MOVEMENT:
@@ -341,6 +343,7 @@ namespace HideNSeek
 								// }
 
 								entPac = nm!.PacketData! as EntityUpdatePacketCS;
+								EmitSignal(SignalName.OnInputPacketRec, entPac.InputVec2);
 
 #if DEBUG_ENTITY_PKT_PRINT
                                 // GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");

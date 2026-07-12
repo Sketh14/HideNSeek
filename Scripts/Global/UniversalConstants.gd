@@ -46,7 +46,10 @@ class PlayerInfo:
 	var Score: int
 
 const LOBBY_MANAGER_CS_PATH = "/root/Lobby/LobbyManagerCS"
-const INPUT_MANAGER_CS_PATH = "/root/Lobby/InputManagerCS"
+const INPUT_MANAGER_CS_PATH = "/root/MainGameplay/InputManagerCS"
+const GAMEPLAY_NET_MANAGER_CS_PATH = "/root/MainGameplay/GameplayNetManagerCS"
+
+const PLAYER_N1_PREFAB_PATH = "res://Prefab/Player_PrefabN1.tscn"
 
 # 			TEST
 const TEST_INPUT_MANAGER_PREFAB_PATH = "res://Prefab/Test/input_manager_cs.tscn"

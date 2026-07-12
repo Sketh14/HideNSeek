@@ -1,4 +1,4 @@
-#define POINTER_DEBUG_ENABLED
+// #define POINTER_DEBUG_ENABLED
 // #define DEBUG_INPUT_PRINT
 
 // #define USE_JOYSTICK
@@ -126,10 +126,6 @@ namespace HideNSeek
             HandleKeyBoardInput(@event);
 #endif
 
-        }
-
-        public override void _UnhandledInput(InputEvent @event)
-        {
             if (!_disableLookInput && @event is InputEventMouseMotion mouseMotion)
             {
                 LookVec = mouseMotion.Relative;
@@ -139,6 +135,8 @@ namespace HideNSeek
 #endif
             }
         }
+
+        // public override void _UnhandledInput(InputEvent @event)        {        }
 
 #if USE_JOYSTICK
         // ------------------------------- JOYSTICK CONTROLS ------------------------------- 
