@@ -6,11 +6,11 @@ using System.Net.Sockets;
 
 namespace HideNSeek
 {
-
 	public class ClientInfo
 	{
 		public IPEndPoint ClientEP;
 		public long lastTimestamp;
+		// public int ClientID;
 
 		public ClientInfo()
 		{

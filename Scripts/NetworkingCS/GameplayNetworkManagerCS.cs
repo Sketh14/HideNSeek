@@ -25,13 +25,14 @@ namespace HideNSeek
 	public partial class GameplayNetworkManagerCS : Node
 	{
 #if SOLO_TEST
-		[Export] private LineEdit _testPortInputLE;
-		[Export] private Button _testAddPortBt, _testInitializeBt, _testOpenPortPanelNt, _testClosePortPanelBt;
+		[Export] private LineEdit _testPortInputLE, _testClientIDInputLE;
+		[Export] private Button _testAddClientBt;
+		[Export] private Button _testInitializeBt, _testOpenPortPanelNt, _testClosePortPanelBt;
 		[Export] private CheckBox _testIsHostCheBox;
 		[Export] private Control _testPortPanel;
 		[Export] private Label _testSelfPortLabel;
 
-		internal enum TestPortInput { OPEN_PANEL, CLOSE_PANEL, ADD_PORT, INTIALIZE, HOST_SELECT }
+		internal enum TestPortInput { OPEN_PANEL, CLOSE_PANEL, INTIALIZE, HOST_SELECT, ADD_CLIENT }
 #endif
 
 		private bool _running, _isHost, _clientAwaiting;
@@ -42,8 +43,10 @@ namespace HideNSeek
 
 
 		private UdpClient _udpClient;
-		private IPEndPoint _remoteEP;
+		// private IPEndPoint _remoteEP;
+		private int _selfID;
 		private List<ClientInfo> _clientInfoList;
+		public List<int> _clientIDList;
 		private GameSessionAutoload _currGameSession;
 
 		private ConcurrentQueue<NetworkMessageCS> _incomingNMQueue;
@@ -52,6 +55,7 @@ namespace HideNSeek
 		private CancellationTokenSource _cts;
 
 		[Signal] public delegate void OnInputPacketRecEventHandler(Vector2 inputVal);
+		[Signal] public delegate void OnInitializedEventHandler();
 
 		private long _testLastSentPktTimeStamp, _testLastRecPktTimeStamp;
 
@@ -67,8 +71,9 @@ namespace HideNSeek
 			_outgoingNMQueue = new ConcurrentQueue<NetworkMessageCS>();
 
 			_cts = new CancellationTokenSource();
-			_remoteEP = new IPEndPoint(IPAddress.Loopback, 0);
+			// _remoteEP = new IPEndPoint(IPAddress.Loopback, 0);
 
+			_clientIDList = new List<int>();
 			_currRandom = new Random();
 
 			GameEventsCS.OnInputMovementCS += HandleInputCalls;
@@ -83,10 +88,11 @@ namespace HideNSeek
 
 			_testOpenPortPanelNt.Pressed += () => TestHandlePortInput(TestPortInput.OPEN_PANEL);
 			_testClosePortPanelBt.Pressed += () => TestHandlePortInput(TestPortInput.CLOSE_PANEL);
-			_testAddPortBt.Pressed += () => TestHandlePortInput(TestPortInput.ADD_PORT);
 			_testInitializeBt.Pressed += () => TestHandlePortInput(TestPortInput.INTIALIZE);
 
 			_testIsHostCheBox.ButtonDown += () => TestHandlePortInput(TestPortInput.HOST_SELECT);
+
+			_testAddClientBt.Pressed += () => TestHandlePortInput(TestPortInput.ADD_CLIENT);
 #else
             _udpClient = _currGameSession.SelfUDPClient!;
 			_isHost = _currGameSession.IsHost;
@@ -107,24 +113,31 @@ namespace HideNSeek
 					_isHost = _testIsHostCheBox.ButtonPressed;
 					InitializeManager();
 
+					EmitSignal(SignalName.OnInitialized);
+
 					break;
 
-				case TestPortInput.ADD_PORT:
+				case TestPortInput.ADD_CLIENT:
 					{
 						int inputPort = -1;
 						int.TryParse(_testPortInputLE.Text, out inputPort);
 
 						if (inputPort == -1 || inputPort == 0) return;
 
-						if (!_isHost)
-							_remoteEP.Port = inputPort;
-						else
+						int inputID = -1;
+						int.TryParse(_testPortInputLE.Text, out inputID);
+
+						if (inputID == -1 || inputID == 0) return;
+
+						// _remoteEP.Port = inputPort;
+
+						if (!_isHost && _clientInfoList.Count > 0) return;
+
+						_clientInfoList.Add(new ClientInfo()
 						{
-							_clientInfoList.Add(new ClientInfo()
-							{
-								ClientEP = new IPEndPoint(IPAddress.Loopback, inputPort)
-							});
-						}
+							ClientEP = new IPEndPoint(IPAddress.Loopback, inputPort)
+						});
+						_clientIDList.Add(inputID);
 					}
 					break;
 
@@ -142,6 +155,18 @@ namespace HideNSeek
 
 					break;
 			}
+		}
+
+		public int[] GetClientIDs()
+		{
+			return _clientIDList.ToArray();
+
+			// int[] clientIdArr = new int[_clientInfoList.Count];
+
+			// for (int i = 0; i < _clientInfoList.Count; i++)
+			// 	clientIdArr[i] = _clientInfoList[i].c;
+
+			// return clientIdArr;
 		}
 
 		public void InitializeManager()
@@ -185,8 +210,14 @@ namespace HideNSeek
 			SystemPacketCS packetData = new SystemPacketCS(SubPacketType.PING, 0, null, _userId);
 			// packetData.Payload = BitConverter.GetBytes(_userId);
 
-			NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
-			_outgoingNMQueue.Enqueue(nm);
+			int index = 0;
+			if (_isHost) index = 1;
+			for (; index < _clientInfoList.Count; index++)
+			{
+				NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);
+				_outgoingNMQueue.Enqueue(nm);
+			}
+
 #if DEBUG_RQST_PRINT
             GD.Print($"-- Enqueue Ping | {packetData.TimeStamp} --");
 #endif
@@ -204,8 +235,14 @@ namespace HideNSeek
 						UInt32 packets = (UInt32)EntityUpdateType.MOVEMENT;
 						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
 
-						NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
-						_outgoingNMQueue.Enqueue(nm);
+
+						int index = 0;
+						if (_isHost) index = 1;
+						for (; index < _clientInfoList.Count; index++)
+						{
+							NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);
+							_outgoingNMQueue.Enqueue(nm);
+						}
 					}
 					break;
 
@@ -214,8 +251,13 @@ namespace HideNSeek
 						UInt32 packets = (UInt32)EntityUpdateType.ROTATION;
 						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
 
-						NetworkMessageCS nm = new NetworkMessageCS(_remoteEP, packetData, DateTime.Now);
-						_outgoingNMQueue.Enqueue(nm);
+						int index = 0;
+						if (_isHost) index = 1;
+						for (; index < _clientInfoList.Count; index++)
+						{
+							NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);
+							_outgoingNMQueue.Enqueue(nm);
+						}
 					}
 					break;
 			}
@@ -346,8 +388,8 @@ namespace HideNSeek
 								EmitSignal(SignalName.OnInputPacketRec, entPac.InputVec2);
 
 #if DEBUG_ENTITY_PKT_PRINT
-                                // GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
-                                GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Vec2: {entPac.InputVec2}");
+								// GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Key: {entPac?.UserKey ?? ConsoleKey.None} | packetBytes: {string.Join(", ", nm!.PacketData!.Payload!)}");
+								GD.Print($"Received INPUT | {nm!.PacketData!.TimeStamp} | Vec2: {entPac.InputVec2}");
 #endif
 								// _currKeyPressed = (ConsoleKey)BitConverter.ToInt32(nm!.PacketData!.Payload);
 

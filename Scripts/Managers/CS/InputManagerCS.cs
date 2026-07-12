@@ -129,7 +129,7 @@ namespace HideNSeek
             if (!_disableLookInput && @event is InputEventMouseMotion mouseMotion)
             {
                 LookVec = mouseMotion.Relative;
-                GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.ROTATION, MoveVec);
+                // GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.ROTATION, MoveVec);
 #if DEBUG_INPUT_PRINT
                 GD.Print($"Look Direction: {LookVec}");
 #endif

@@ -9,7 +9,7 @@ extends Node
 var _playerPrefab: Resource
 
 #               SCRIPT REFERENCES
-var _gameplayNetManager: Node
+var _gameplayNetManager
 
 const PLAYER: String = "Player_"
 
@@ -17,7 +17,7 @@ func _ready():
 	_playerPrefab = load(UniversalConstants.PLAYER_N1_PREFAB_PATH)
 	_gameplayNetManager = get_node(UniversalConstants.GAMEPLAY_NET_MANAGER_CS_PATH)
 
-	InstantiatePlayerN1()
+	_gameplayNetManager.OnInitialized.connect(InstantiatePlayerN1)
 
 	MultiplayerManager.OnPlayerDisconnected.connect(RemovePlayerFromTree)
 
@@ -36,13 +36,23 @@ func InstantiatePlayersOld():
 		# print("Instantiating Player | Name: ", currPlayer.name)
 	
 func InstantiatePlayerN1():
-	var currPlayer = _playerPrefab.instantiate() as Node2D
-	# currPlayer.name = PLAYER + str(player.Id)
-	currPlayer.name = PLAYER
-	# (currPlayer as PlayerController).PInfo = player
-	_playerHolder.add_child(currPlayer)
+	# var clientInfoList = _gameplayNetManager.ClientInfoList
+	# var clientInfoList = _gameplayNetManager.get("ClientInfoList")
+	var spawnIndex = 0
 
-	currPlayer.transform.origin = _spawnPoints[0].transform.origin
+	var clientIds = _gameplayNetManager.GetClientIDs()
+
+	# Instantiate players
+	for id in clientIds:
+		var currPlayer = _playerPrefab.instantiate() as Node2D
+		currPlayer.name = PLAYER + str(id)
+
+		var pInfo = UniversalConstants.PlayerInfo.new()
+		pInfo.Id = id
+		(currPlayer as PlayerController).PInfo = pInfo
+		_playerHolder.add_child(currPlayer)
+
+		currPlayer.transform.origin = _spawnPoints[spawnIndex].transform.origin
 
 
 func RemovePlayerFromTree(childIndex: int):
