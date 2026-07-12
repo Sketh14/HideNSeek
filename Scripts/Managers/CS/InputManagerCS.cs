@@ -9,6 +9,15 @@ using static HideNSeek.UniversalConstantCS;
 
 namespace HideNSeek
 {
+    public enum InputEventEnum
+    {
+        FORWARD = 0, BACK = 1, LEFT = 2, RIGHT = 3,
+        SPRINT = 4, INTERACT = 5, SHOOT = 6, PAUSE = 7, TOGGLE_POINTER_DEBUG = 8,
+        SPRINT_PRESSED, SPRINT_RELEASED, INTERACT_PRESSED, INTERACT_RELEASED, INTERACT_FOCUSED, INTERACT_UNFOCUSED,
+        MOVEMENT, ROTATION,
+        NONE
+    }
+
     public partial class InputManagerCS : Node
     {
         [Export]
@@ -21,7 +30,7 @@ namespace HideNSeek
         private int _inputState;
 
         //      SIGNALS
-        [Signal] private delegate void OnInputActionEventHandler(int inputState);
+        [Signal] public delegate void OnInputActionEventHandler(int inputState);
 
         //      REFERENCE SCIPTS
         // private VirtualJoystickCS _virtualJoystick;
@@ -38,14 +47,6 @@ namespace HideNSeek
             "Sprint", "Interact", "Shoot", "Pause", "TogglePointerDebug"
         };
 
-        public enum InputEventEnum
-        {
-            FORWARD = 0, BACK = 1, LEFT = 2, RIGHT = 3,
-            SPRINT = 4, INTERACT = 5, SHOOT = 6, PAUSE = 7, TOGGLE_POINTER_DEBUG = 8,
-            SPRINT_PRESSED, SPRINT_RELEASED, INTERACT_PRESSED, INTERACT_RELEASED, INTERACT_FOCUSED, INTERACT_UNFOCUSED,
-            MOVEMENT, ROTATION,
-            NONE
-        }
 
         internal enum InputState : int
         {

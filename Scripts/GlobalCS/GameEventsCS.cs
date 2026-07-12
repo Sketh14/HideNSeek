@@ -3,7 +3,6 @@
 using System;
 using Godot;
 
-using InputEventEnum = HideNSeek.InputManagerCS.InputEventEnum;
 using static HideNSeek.UniversalConstantCS;
 
 namespace HideNSeek

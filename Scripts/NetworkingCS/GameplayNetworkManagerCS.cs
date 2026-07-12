@@ -18,7 +18,6 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
-using InputEventEnum = HideNSeek.InputManagerCS.InputEventEnum;
 using static HideNSeek.UniversalConstantCS;
 
 namespace HideNSeek
