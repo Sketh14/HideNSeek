@@ -125,13 +125,13 @@ namespace HideNSeek
 						if (inputPort == -1 || inputPort == 0) return;
 
 						int inputID = -1;
-						int.TryParse(_testPortInputLE.Text, out inputID);
+						int.TryParse(_testClientIDInputLE.Text, out inputID);
 
 						if (inputID == -1 || inputID == 0) return;
 
 						// _remoteEP.Port = inputPort;
 
-						if (!_isHost && _clientInfoList.Count > 0) return;
+						// if (!_isHost && _clientInfoList.Count > 0) return;
 
 						_clientInfoList.Add(new ClientInfo()
 						{
@@ -210,8 +210,7 @@ namespace HideNSeek
 			SystemPacketCS packetData = new SystemPacketCS(SubPacketType.PING, 0, null, _userId);
 			// packetData.Payload = BitConverter.GetBytes(_userId);
 
-			int index = 0;
-			if (_isHost) index = 1;
+			int index = 1;
 			for (; index < _clientInfoList.Count; index++)
 			{
 				NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);
@@ -236,8 +235,7 @@ namespace HideNSeek
 						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
 
 
-						int index = 0;
-						if (_isHost) index = 1;
+						int index = 1;
 						for (; index < _clientInfoList.Count; index++)
 						{
 							NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);
@@ -251,8 +249,7 @@ namespace HideNSeek
 						UInt32 packets = (UInt32)EntityUpdateType.ROTATION;
 						EntityUpdatePacketCS packetData = new EntityUpdatePacketCS(SubPacketType.INPUT, 0, packets, inputVec2);
 
-						int index = 0;
-						if (_isHost) index = 1;
+						int index = 1;
 						for (; index < _clientInfoList.Count; index++)
 						{
 							NetworkMessageCS nm = new NetworkMessageCS(_clientInfoList[index].ClientEP, packetData, DateTime.Now);

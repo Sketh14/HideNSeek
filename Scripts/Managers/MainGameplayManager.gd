@@ -41,19 +41,23 @@ func InstantiatePlayerN1():
 	var spawnIndex = 0
 
 	var clientIds = _gameplayNetManager.GetClientIDs()
+	var idCount = clientIds.size()
 
 	# Instantiate players
-	for id in clientIds:
+	for i in idCount:
 		var currPlayer = _playerPrefab.instantiate() as Node2D
-		currPlayer.name = PLAYER + str(id)
+		currPlayer.name = PLAYER + str(clientIds[i])
 
 		var pInfo = UniversalConstants.PlayerInfo.new()
-		pInfo.Id = id
-		(currPlayer as PlayerController).PInfo = pInfo
+		pInfo.Id = clientIds[i]
+		(currPlayer as PlayerControllerN1).PInfo = pInfo
+		if (i == 0):
+			(currPlayer as PlayerControllerN1).MultUID = clientIds[i]
+
 		_playerHolder.add_child(currPlayer)
 
 		currPlayer.transform.origin = _spawnPoints[spawnIndex].transform.origin
-
+		spawnIndex += 1
 
 func RemovePlayerFromTree(childIndex: int):
 	_playerHolder.get_child(childIndex).queue_free()

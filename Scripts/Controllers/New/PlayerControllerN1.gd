@@ -28,7 +28,7 @@ var _gameplayNetManager: Node # GameplayNetworkManager
 
 #               MULTI_PLAYER
 var PInfo: UniversalConstants.PlayerInfo
-var _multUID: int
+var MultUID: int
 var _syncPos: Vector2
 var _syncRot: float
 
@@ -81,12 +81,12 @@ func TestPlayerControls():
 func TestOnlyPlayer():
 	PInfo = UniversalConstants.PlayerInfo.new()
 	PInfo.Id = 0
-	_multUID = 0
+	MultUID = 0
 
 func _process(_delta):
 	"""
 	# Same player check
-	if (_multUID != PInfo.Id):
+	if (MultUID != PInfo.Id):
 		# Lerp to received position
 		var finalPos: Vector2 = transform.origin
 		var finalRot: float = _gunHolder.rotation
@@ -110,7 +110,7 @@ func _process(_delta):
 func _physics_process(_delta: float) -> void:
 	"""
 	# Same player check
-	if (_multUID != PInfo.Id): return
+	if (MultUID != PInfo.Id): return
 	"""
 
 	# linear_velocity = _moveSpeed * _walkDirection * MOVE_SPEED_MULT
