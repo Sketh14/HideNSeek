@@ -32,6 +32,9 @@ var MultUID: int
 var _syncPos: Vector2
 var _syncRot: float
 
+var _syncMoveVec: Vector2
+var _syncRotVec: Vector2
+
 const MOVE_SPEED_MULT: float = 4.0
 
 #               MULTIPLAYER
@@ -45,13 +48,13 @@ const BODY_ENTERED: String = "body_entered"
 
 func _ready():
 	# -------------------------	ACTUAL -------------------------
-	"""
+	# """
 	_inputManager = get_node(UniversalConstants.INPUT_MANAGER_CS_PATH)
 	_gameplayNetManager = get_node(UniversalConstants.GAMEPLAY_NET_MANAGER_CS_PATH)
 	_gameplayNetManager.OnInputPacketRec.connect(HandleInputCalls)
 	# """
 	# -------------------------	TEST -------------------------
-	# """
+	"""
 	TestPlayerControls() # TEST INPUT
 	# """
 
@@ -93,7 +96,7 @@ func _process(_delta):
 		transform.origin = finalPos.lerp(_syncPos, MP_POSITION_LERP)
 		_gunHolder.rotation = lerp_angle(finalRot, _syncRot, MP_ROTATION_LERP)
 		return
-	"""
+	# """
 
 	# _gunHolder.look_at(get_viewport().get_mouse_position())
 	_gunHolder.look_at(_inputManager.LookVec)
@@ -108,17 +111,20 @@ func _process(_delta):
 	# """
 
 func _physics_process(_delta: float) -> void:
-	"""
+	# """
 	# Same player check
-	if (MultUID != PInfo.Id): return
-	"""
+	if (MultUID != PInfo.Id): 
+		linear_velocity = _moveSpeed * _syncMoveVec * MOVE_SPEED_MULT
+
+		return
+	# """
 
 	# linear_velocity = _moveSpeed * _walkDirection * MOVE_SPEED_MULT
 	linear_velocity = _moveSpeed * _inputManager.MoveVec * MOVE_SPEED_MULT
 
 func HandleInputCalls(inputVal: Vector2):
-	_syncPos = inputVal
-	# _syncRot = _gunHolder.rotation
+	_syncMoveVec = inputVal
+	# _syncRotVec = inputVal
 
 # TEST
 @rpc("any_peer", "call_local")

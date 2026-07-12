@@ -93,6 +93,8 @@ namespace HideNSeek
 			_testIsHostCheBox.ButtonDown += () => TestHandlePortInput(TestPortInput.HOST_SELECT);
 
 			_testAddClientBt.Pressed += () => TestHandlePortInput(TestPortInput.ADD_CLIENT);
+
+			_testClientIDInputLE.Text = "1";
 #else
             _udpClient = _currGameSession.SelfUDPClient!;
 			_isHost = _currGameSession.IsHost;
@@ -101,7 +103,7 @@ namespace HideNSeek
 #endif
 			_clientInfoList = _currGameSession.ClientInfoList;
 
-			_testSelfPortLabel.Text = "SELF PORT: " + (_udpClient.Client.LocalEndPoint as IPEndPoint).Port.ToString();
+			_testSelfPortLabel.Text = "SELF PORT: " + ((IPEndPoint)_udpClient.Client.LocalEndPoint).Port.ToString();
 			GD.Print($"Self Endpoint: {_udpClient.Client.LocalEndPoint} | Client Info list length: {_clientInfoList.Count}");
 		}
 
@@ -127,11 +129,20 @@ namespace HideNSeek
 						int inputID = -1;
 						int.TryParse(_testClientIDInputLE.Text, out inputID);
 
-						if (inputID == -1 || inputID == 0) return;
+						if (inputID == -1) return;
 
 						// _remoteEP.Port = inputPort;
 
 						// if (!_isHost && _clientInfoList.Count > 0) return;
+						if (_clientInfoList.Count == 0)
+						{
+							// IMP: This is only for 2 players
+							_currGameSession.ClientInfoList.Add(new ClientInfo()
+							{
+								ClientEP = (IPEndPoint)_udpClient.Client.LocalEndPoint,
+							});
+							_clientIDList.Add(_isHost ? 0 : 1);
+						}
 
 						_clientInfoList.Add(new ClientInfo()
 						{
