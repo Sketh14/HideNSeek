@@ -44,3 +44,9 @@ class PlayerInfo:
 	var Name: String
 	var Id: int
 	var Score: int
+
+const LOBBY_MANAGER_CS_PATH = "/root/Lobby/LobbyManagerCS"
+const INPUT_MANAGER_CS_PATH = "/root/Lobby/InputManagerCS"
+
+# 			TEST
+const TEST_INPUT_MANAGER_PREFAB_PATH = "res://Prefab/Test/input_manager_cs.tscn"

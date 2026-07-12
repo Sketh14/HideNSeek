@@ -1,12 +1,13 @@
 class_name LobbyManagerN1
 extends Node
 
-@export var _lobbyManagerCS = Node
+var _lobbyManagerCS = Node			# LobbyManagerCS
 
 var _gameStarted: bool
 var _currentScene: Node
 
 func _ready() -> void:
+	_lobbyManagerCS = get_node(UniversalConstants.LOBBY_MANAGER_CS_PATH)
 	_lobbyManagerCS.OnGameStatusChange.connect(StartGame)
 
 	_currentScene = get_node("/root/Lobby")

@@ -23,7 +23,7 @@ var _currShootTime: float
 var _bulletPrefab: Resource
 
 #               REFERENCES
-@export var _inputManager: Node
+var _inputManager: Node # InputManagerCS
 
 #               MULTI_PLAYER
 var PInfo: UniversalConstants.PlayerInfo
@@ -43,7 +43,8 @@ const AREA_ENTERED: String = "area_entered"
 const BODY_ENTERED: String = "body_entered"
 
 func _ready():
-	_inputManager = get_child(0) as InputManager
+	# _inputManager = get_node(UniversalConstants.INPUT_MANAGER_CS_PATH)			# OG
+	TestPlayerControls() # TEST INPUT
 
 	print("PlayerController | Ready Called | Name: ", name)
 	_bulletPrefab = load(UniversalConstants.BULLET_PREFAB_PATH)
@@ -59,12 +60,22 @@ func _ready():
 	# SIGNALS
 	_playerDetectionArea.connect(BODY_ENTERED, OnAreaEnterDetected)
 
+func TestPlayerControls():
+	var inputManagerRes = load(UniversalConstants.TEST_INPUT_MANAGER_PREFAB_PATH)
+	_inputManager = inputManagerRes.instantiate()
+	add_child(_inputManager)
+
+	var camera = Camera2D.new()
+	camera.enabled = true
+	get_tree().root.add_child.call_deferred(camera)
+
 func TestOnlyPlayer():
 	PInfo = UniversalConstants.PlayerInfo.new()
 	PInfo.Id = 0
 	_multUID = 0
 
 func _process(_delta):
+	"""
 	# Same player check
 	if (_multUID != PInfo.Id):
 		# Lerp to received position
@@ -73,6 +84,7 @@ func _process(_delta):
 		transform.origin = finalPos.lerp(_syncPos, MP_POSITION_LERP)
 		_gunHolder.rotation = lerp_angle(finalRot, _syncRot, MP_ROTATION_LERP)
 		return
+	"""
 
 	# _gunHolder.look_at(get_viewport().get_mouse_position())
 	_gunHolder.look_at(_inputManager.LookVec)
@@ -88,8 +100,10 @@ func _process(_delta):
 	# """
 
 func _physics_process(_delta: float) -> void:
+	"""
 	# Same player check
 	if (_multUID != PInfo.Id): return
+	"""
 
 	# linear_velocity = _moveSpeed * _walkDirection * MOVE_SPEED_MULT
 	linear_velocity = _moveSpeed * _inputManager.MoveVec * MOVE_SPEED_MULT

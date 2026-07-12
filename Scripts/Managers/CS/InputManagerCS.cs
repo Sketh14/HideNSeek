@@ -1,4 +1,5 @@
 #define POINTER_DEBUG_ENABLED
+// #define DEBUG_INPUT_PRINT
 
 // #define USE_JOYSTICK
 
@@ -133,7 +134,9 @@ namespace HideNSeek
             {
                 LookVec = mouseMotion.Relative;
                 GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.ROTATION, MoveVec);
-                // GD.Print($"Look Direction: {LookVec}");
+#if DEBUG_INPUT_PRINT
+                GD.Print($"Look Direction: {LookVec}");
+#endif
             }
         }
 
@@ -238,11 +241,17 @@ namespace HideNSeek
                 {
                     _inputState &= ~(int)InputState.MOVING;
                     GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+#if DEBUG_INPUT_PRINT
+                    GD.Print($"Movement flags UNSET | {_inputState}");
+#endif
                 }
                 else
                 {
                     _inputState |= (int)InputState.MOVING;
                     GameEventsCS.OnInputMovementCS?.Invoke(InputEventEnum.MOVEMENT, MoveVec);
+#if DEBUG_INPUT_PRINT
+                    GD.Print($"Movement flags SET | {_inputState}");
+#endif
                 }
             }
 

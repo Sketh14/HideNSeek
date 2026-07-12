@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://5jyjikydsuv4"]
+
+[ext_resource type="Script" uid="uid://bjmf4b3i8xng2" path="res://Scripts/Managers/CS/InputManagerCS.cs" id="1_3wr4i"]
+
+[node name="InputManagerCS" type="Node" unique_id=1535484847]
+script = ExtResource("1_3wr4i")
+_disableLookInput = true

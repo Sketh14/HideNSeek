@@ -63,7 +63,7 @@ _testIsHostCheBox = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPor
 _testPortPanel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel")
 _testSelfPortLabel = NodePath("../MainGameplayCanvas/TestPortInputControl/TestPortContextPanel/TestSelfPortLabel")
 
-[node name="InputManagerCS" type="Node" parent="." unique_id=1427674295]
+[node name="InputManagerCS" type="Node" parent="." unique_id=1535484847]
 script = ExtResource("4_mmlh2")
 _disableLookInput = true
 

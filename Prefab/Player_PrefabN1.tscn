@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://ef7g2pg4tjbo"]
 
+[ext_resource type="Script" uid="uid://01an4s8bu752" path="res://Scripts/Controllers/New/PlayerControllerN1.gd" id="1_sfbwc"]
 [ext_resource type="Texture2D" uid="uid://c4rtgykpxc34a" path="res://icon.svg" id="3_t5vkb"]
 [ext_resource type="Texture2D" uid="uid://be5cclgghje4f" path="res://Sprites/Weapons_Tilemap.png" id="4_ku346"]
 
@@ -10,10 +11,16 @@ height = 32.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_sfh5p"]
 radius = 24.0
 
-[node name="Player_Prefab" type="RigidBody2D" unique_id=77145193]
+[node name="Player_Prefab" type="RigidBody2D" unique_id=77145193 node_paths=PackedStringArray("_gunHolder", "_shootPoint", "_nameLabel", "_playerDetectionArea")]
 collision_layer = 8
 gravity_scale = 0.0
 lock_rotation = true
+script = ExtResource("1_sfbwc")
+_moveSpeed = 20.0
+_gunHolder = NodePath("GunHolder")
+_shootPoint = NodePath("GunHolder/ShootPoint")
+_nameLabel = NodePath("PlayerName")
+_playerDetectionArea = NodePath("PlayerDetection_A2D")
 
 [node name="PlayerSprite" type="Sprite2D" parent="." unique_id=1984665369]
 scale = Vector2(0.2, 0.2)
